@@ -94,6 +94,7 @@ def read_candidate(name: str, overrides: dict, run_dir: Path, minutes: float | s
 
 
 def main():
+    global CONFIG, SWEEP_DIR  # set from --config / --sweep-name, read by run_candidate
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--steps", type=int, default=4000, help="training steps per candidate")
     p.add_argument("--config", type=Path, default=CONFIG, help="run config the candidates override")
@@ -105,7 +106,6 @@ def main():
                    help="extra override passed to every candidate (quick checks only, e.g. limit_per_class=2)")
     args = p.parse_args()
     args.results_dir = args.results_dir.resolve()
-    global CONFIG, SWEEP_DIR
     CONFIG, SWEEP_DIR = args.config.resolve(), args.sweep_name
 
     names = args.only or list(CANDIDATES)
