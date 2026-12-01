@@ -47,6 +47,7 @@ from src.data.episodes import EpisodeSampler  # noqa: E402
 from src.models.conv4 import Conv4, ImagePreprocessor, embed_images  # noqa: E402
 from src.models.prwn import METRICS, compute_prototypes, prototype_logits, prwn_loss  # noqa: E402
 from src.models.resnet12 import ResNet12  # noqa: E402
+from src.models.whitening import shrinkage_whitening, within_class_covariance  # noqa: E402
 from src.utils.config import load_config  # noqa: E402
 
 BACKBONES = ("resnet12", "conv4")
@@ -152,8 +153,12 @@ def main():
     cfg, device = config.train, config.resolve_device()
     if cfg.labeled_ratio < 1.0:
         sys.exit("The shared protocol trains with every label: set train.labeled_ratio to 1.0.")
-    if cfg.metric not in METRICS:
-        sys.exit(f"Unknown train.metric: {cfg.metric} (expected one of {METRICS})")
+    if cfg.metric not in METRICS + ("mahalanobis",):
+        sys.exit(f"Unknown train.metric: {cfg.metric} (expected one of {METRICS + ('mahalanobis',)})")
+    # Mahalanobis = Euclidean after a whitening W (no gradient through W): the loss, the walk,
+    # validation and test all run in the Euclidean code path on W x.
+    mahalanobis = cfg.metric == "mahalanobis"
+    loss_metric = "euclidean" if mahalanobis else cfg.metric
 
     torch.manual_seed(config.seed)
     rng = np.random.default_rng(config.seed)
@@ -207,6 +212,18 @@ def main():
     checkpoint = config.run_dir / "best_model.pt"
     use_rw = cfg.lambda_rw > 0
 
+    def fit_whitening() -> torch.Tensor:
+        """W from the shared within-class covariance of the current train embeddings."""
+        train_embeddings = embed_images(model, preprocess, images["train"], device, config.extract_batch_size)
+        sigma = within_class_covariance(train_embeddings, index["train"].labels)
+        return shrinkage_whitening(sigma, cfg.mahalanobis_shrinkage).float().to(device)
+
+    whitening = None
+    if mahalanobis:
+        whitening = fit_whitening()  # from the randomly initialized network, refreshed every eval_every steps
+        print(f"Mahalanobis: shared within-class covariance, shrinkage {cfg.mahalanobis_shrinkage}, "
+              f"re-estimated on the train embeddings every {cfg.eval_every} steps")
+
     # --- Episodic training ---
     history, best, window = [], {"accuracy": -1.0, "step": 0}, []
     start = time.time()
@@ -215,6 +232,8 @@ def main():
         episode = train_sampler.sample(rng)
         order = np.concatenate([episode.support.ravel(), episode.query.ravel()])
         embeddings = model(preprocess(train_images[torch.as_tensor(order, device=device)]))
+        if whitening is not None:
+            embeddings = embeddings @ whitening.T
         n_support = episode.support.size
         query = embeddings[n_support:]
         loss, stats = prwn_loss(
@@ -222,7 +241,7 @@ def main():
             query.view(cfg.n_way, cfg.n_query, -1),
             query if use_rw else None,  # the walk sees the queries, never their labels
             cfg.lambda_rw, cfg.rw_steps, cfg.rw_decay, cfg.rw_smoothing, cfg.visit_weight,
-            current_scale(), cfg.metric,
+            current_scale(), loss_metric,
         )
         if not math.isfinite(stats["loss"]):
             sys.exit(f"Non-finite loss at step {step}: {stats}")
@@ -234,9 +253,13 @@ def main():
         window.append(stats)
 
         if step % cfg.eval_every == 0 or step == cfg.n_steps:
+            if mahalanobis:
+                whitening = fit_whitening()  # covariance of the current embeddings
             val_embeddings = embed_images(model, preprocess, images["val"], device, config.extract_batch_size)
+            if whitening is not None:
+                val_embeddings = val_embeddings @ whitening.T.cpu()
             scale_now = float(current_scale())
-            val = validate(val_embeddings, val_sampler, cfg.n_val_episodes, config.seed, scale_now, cfg.metric)
+            val = validate(val_embeddings, val_sampler, cfg.n_val_episodes, config.seed, scale_now, loss_metric)
             row = {"step": step, "seconds": round(time.time() - start), "scale": scale_now}
             row.update({f"train_{key}": float(np.mean([s[key] for s in window])) for key in window[0]})
             row.update({"val_accuracy": val["accuracy"], "val_ci95": val["ci95"]})
@@ -251,8 +274,8 @@ def main():
             )
             if val["accuracy"] > best["accuracy"]:
                 best = {"accuracy": val["accuracy"], "ci95": val["ci95"], "step": step, "scale": scale_now}
-                torch.save({"model": model.state_dict(), "step": step, "scale": scale_now, "config": config.raw},
-                           checkpoint)
+                torch.save({"model": model.state_dict(), "step": step, "scale": scale_now, "config": config.raw,
+                            "whitening": None if whitening is None else whitening.cpu()}, checkpoint)
 
     with open(config.run_dir / "history.csv", "w", newline="", encoding="utf-8") as handle:
         writer = csv.DictWriter(handle, fieldnames=list(history[0]))
@@ -266,6 +289,7 @@ def main():
         "backbone": config.model,
         "metric": cfg.metric,
         "learned_scale": cfg.learn_scale,
+        "mahalanobis_shrinkage": cfg.mahalanobis_shrinkage if mahalanobis else None,
         "n_parameters": n_params,
         "embedding_dim": dim,
         "n_train_images": len(index["train"]),
@@ -279,13 +303,25 @@ def main():
         print("Test skipped (--skip-test).")
     else:
         del train_images, images
-        model.load_state_dict(torch.load(checkpoint, map_location=device)["model"])
+        state = torch.load(checkpoint, map_location=device)
+        model.load_state_dict(state["model"])
         model.eval()
-        # Main scores with the metric the model was trained with; a cosine model also reports
-        # the Euclidean scores on the same embeddings (secondary).
-        extra = ("euclidean",) if cfg.metric != "euclidean" else ()
-        metrics["test"] = evaluate(model, config.data_root, device, config.extract_batch_size,
-                                   metric=cfg.metric, extra_metrics=extra)
+        if mahalanobis:
+            # Main scores in the whitened space of the best checkpoint (its own covariance);
+            # secondary: plain Euclidean on the raw embeddings of the same model.
+            w = state["whitening"].to(device)
+            metrics["test"] = evaluate(lambda x: model(x) @ w.T, config.data_root, device,
+                                       config.extract_batch_size)
+            raw = evaluate(model, config.data_root, device, config.extract_batch_size, check=False)
+            metrics["test"]["metric"] = "mahalanobis"
+            for n_shot in (1, 5):
+                metrics["test"][f"{n_shot}shot_euclidean"] = raw[f"{n_shot}shot"]
+        else:
+            # Main scores with the metric the model was trained with; a cosine model also reports
+            # the Euclidean scores on the same embeddings (secondary).
+            extra = ("euclidean",) if cfg.metric != "euclidean" else ()
+            metrics["test"] = evaluate(model, config.data_root, device, config.extract_batch_size,
+                                       metric=cfg.metric, extra_metrics=extra)
         print_results(metrics["test"], f"{config.run_name} (best valid step {best['step']})")
 
     with open(config.run_dir / "metrics.json", "w", encoding="utf-8") as handle:

@@ -231,3 +231,53 @@ python scripts/plot_species_accuracy.py --config configs/harmonized/prwn_resnet1
 ```
 
 Figures dans `figures/insights/prwn_resnet12_cosine/`.
+
+## 8. PRWN ResNet-12 avec une distance de Mahalanobis
+
+Mahalanobis = distance euclidienne après un blanchiment W = Sigma_a^(-1/2) des embeddings
+(`src/models/whitening.py`), appliqué dans la loss, la marche aléatoire, la validation et le
+test. Sigma : covariance intra-espèce commune, estimée sur les embeddings de `train` et
+ré-estimée toutes les 500 étapes (sans gradient). Shrinkage a = 0,9 vers l'identité : le
+meilleur réglage sur `valid` de l'étude au test seul (`scripts/eval_mahalanobis.py`, +1,3
+point sans ré-entraîner). W garde la variance moyenne : a = 1 redonne exactement le run
+euclidien, et l'échelle des logits (1) reste valable. Config :
+`configs/harmonized/prwn_resnet12_mahalanobis.yaml`.
+
+Chaque ré-estimation de Sigma ajoute un passage sur les 1 818 images de `train` : compter
+environ 30 % de temps en plus que le run euclidien.
+
+Ne pas lancer de `git pull` sur une machine où un balayage ou un run tourne encore.
+
+### 8.1 Balayage du taux d'apprentissage
+
+```bash
+ps -u $USER -o pid,etime,cmd | grep -E "train_harmonized|sweep_optimizer" | grep -v grep
+
+CUDA_VISIBLE_DEVICES=0 nohup python scripts/sweep_optimizer.py --device cuda --config configs/harmonized/prwn_resnet12_mahalanobis.yaml --sweep-name sweep_mahalanobis --only sgd_lr0.01 sgd_lr0.003 sgd_lr0.001 > sweep_mahalanobis.log 2>&1 &
+
+tail -F sweep_mahalanobis.log results/sweep_mahalanobis/{sgd_lr0.01,sgd_lr0.003,sgd_lr0.001}/train.log
+```
+
+### 8.2 Run complet
+
+Reporter le meilleur taux dans `configs/harmonized/prwn_resnet12_mahalanobis.yaml`, puis :
+
+```bash
+CUDA_VISIBLE_DEVICES=0 nohup python scripts/train_harmonized.py --config configs/harmonized/prwn_resnet12_mahalanobis.yaml --device cuda > prwn_resnet12_mahalanobis.log 2>&1 &
+```
+
+Le test affiche : `1shot` / `5shot` (Mahalanobis, principal), `*_cl2n`, et `*_euclidean`
+(mêmes embeddings, sans blanchiment).
+
+### 8.3 Analyses
+
+```bash
+python scripts/plot_embedding_map.py --config configs/harmonized/prwn_resnet12_mahalanobis.yaml --label "PRWN + ResNet-12 (Mahalanobis)"
+
+python scripts/plot_similarity.py --config configs/harmonized/prwn_resnet12_mahalanobis.yaml --label "PRWN + ResNet-12 (Mahalanobis)"
+
+python scripts/plot_species_accuracy.py --config configs/harmonized/prwn_resnet12_mahalanobis.yaml --label "PRWN + ResNet-12 (Mahalanobis)"
+```
+
+Les analyses travaillent dans l'espace blanchi du checkpoint. Figures dans
+`figures/insights/prwn_resnet12_mahalanobis/`.

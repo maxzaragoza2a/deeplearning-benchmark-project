@@ -55,6 +55,18 @@ def short(name: str) -> str:
     return name
 
 
+def classifier_space(config, embeddings: torch.Tensor) -> tuple[torch.Tensor, str]:
+    """The embeddings as the classifier compares them, and the metric to use on them.
+
+    A Mahalanobis run compares whitened embeddings W x with the Euclidean distance (W is saved
+    in its checkpoint); the other runs use their own metric on the raw embeddings.
+    """
+    if config.train.metric == "mahalanobis":
+        state = torch.load(config.run_dir / "best_model.pt", map_location="cpu")
+        return embeddings @ state["whitening"].T, "euclidean"
+    return embeddings, config.train.metric
+
+
 def split_embeddings(config, run_dir: Path, device: str, batch_size: int,
                      split: str = "test") -> tuple[torch.Tensor, list[str]]:
     """Embeddings (n, d) of every image of `split` and their species, cached next to the checkpoint."""
@@ -98,11 +110,12 @@ def main():
 
     # Nearest neighbour in the 640-d space (the one the classifier uses), each image excluded
     # from its own search. Only images whose species has at least 2 test images count.
-    if config.train.metric == "cosine":  # nearest = largest cosine, as the classifier sees it
-        unit = torch.nn.functional.normalize(embeddings, dim=1)
+    space, metric = classifier_space(config, embeddings)
+    if metric == "cosine":  # nearest = largest cosine, as the classifier sees it
+        unit = torch.nn.functional.normalize(space, dim=1)
         distances = -(unit @ unit.T)
     else:
-        distances = torch.cdist(embeddings, embeddings)
+        distances = torch.cdist(space, space)
     distances.fill_diagonal_(float("inf"))
     nearest = distances.argmin(dim=1).numpy()
     counted = np.array([species_count[s] >= 2 for s in species])
@@ -111,7 +124,7 @@ def main():
     n_species_counted = len({s for s in species if species_count[s] >= 2})
 
     print("t-SNE...")
-    xy = TSNE(n_components=2, perplexity=30, init="pca", random_state=0).fit_transform(embeddings.numpy())
+    xy = TSNE(n_components=2, perplexity=30, init="pca", random_state=0).fit_transform(space.numpy())  # the space the classifier uses
 
     out_dir = args.out_dir or ROOT / "figures" / "insights" / config.run_name.removeprefix("harmonized_")
     out_dir.mkdir(parents=True, exist_ok=True)

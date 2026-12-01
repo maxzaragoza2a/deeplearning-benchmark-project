@@ -201,3 +201,32 @@ def test_learned_temperature_has_no_weight_decay():
     optimizer = build_optimizer([torch.nn.Parameter(torch.zeros(3))], cfg, no_decay=[scale])
     assert optimizer.param_groups[0]["weight_decay"] == 5e-4
     assert optimizer.param_groups[1]["weight_decay"] == 0.0 and optimizer.param_groups[1]["params"] == [scale]
+
+
+# --------------------------------------------------------------------------- Mahalanobis
+
+def test_whitening_gives_the_shrinkage_mahalanobis_distance():
+    from src.models.whitening import shrinkage_whitening, within_class_covariance
+
+    gen = torch.Generator().manual_seed(0)
+    x = torch.randn(60, 6, generator=gen, dtype=torch.float64) @ torch.randn(6, 6, generator=gen, dtype=torch.float64)
+    labels = np.repeat(np.arange(6), 10)
+    sigma = within_class_covariance(x, labels)
+    alpha = 0.3
+    d = sigma.shape[0]
+    mean_var = torch.trace(sigma) / d
+    shrunk = (1 - alpha) * sigma + alpha * mean_var * torch.eye(d, dtype=torch.float64)
+    w = shrinkage_whitening(sigma, alpha)
+    diff = x[0] - x[1]
+    expected = mean_var * diff @ torch.linalg.inv(shrunk) @ diff  # Mahalanobis, mean variance kept
+    assert torch.allclose((w @ diff).pow(2).sum(), expected, rtol=1e-8)
+
+
+def test_full_shrinkage_is_exactly_euclidean():
+    from src.models.whitening import shrinkage_whitening, within_class_covariance
+
+    x = torch.randn(40, 5, generator=torch.Generator().manual_seed(1), dtype=torch.float64) * 3
+    w = shrinkage_whitening(within_class_covariance(x, np.repeat(np.arange(4), 10)), 1.0)
+    assert torch.allclose(torch.cdist(x @ w.T, x @ w.T), torch.cdist(x, x), atol=1e-6)
+    with pytest.raises(ValueError):
+        shrinkage_whitening(torch.eye(3), 0.0)

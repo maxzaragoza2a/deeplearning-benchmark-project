@@ -76,8 +76,11 @@ class TrainConfig:
     lr_gamma: float = 0.1  # step only: lr multiplier at the milestone
     # Metric of the prototype logits, the random walk, validation and test
     # (scripts/train_harmonized.py only; the defaults reproduce the Euclidean runs).
-    metric: str = "euclidean"  # euclidean | cosine
+    metric: str = "euclidean"  # euclidean | cosine | mahalanobis
     learn_scale: bool = False  # true: distance_scale is the initial value of a learned temperature
+    # mahalanobis only: shrinkage a of the shared within-class covariance toward the identity
+    # (1 = Euclidean). The covariance is re-estimated on the train embeddings every eval_every steps.
+    mahalanobis_shrinkage: float = 0.9
 
 
 @dataclass

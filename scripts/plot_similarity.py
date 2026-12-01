@@ -34,7 +34,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from plot_embedding_map import INK_2, INK_3, PALETTE, split_embeddings  # noqa: E402  (also sets the style)
+from plot_embedding_map import INK_2, INK_3, PALETTE, classifier_space, split_embeddings  # noqa: E402  (also sets the style)
 from src.utils.config import load_config  # noqa: E402
 
 BINS = np.linspace(-1, 1, 81)
@@ -95,6 +95,8 @@ def main():
     device = config.resolve_device()
     test, species = split_embeddings(config, config.run_dir, device, args.batch_size, "test")
     train, _ = split_embeddings(config, config.run_dir, device, args.batch_size, "train")
+    test, _ = classifier_space(config, test)  # whitened for a Mahalanobis run, unchanged otherwise
+    train, _ = classifier_space(config, train)
     groups = pair_similarities(test, train.mean(dim=0, keepdim=True), species)
 
     same, diff = groups["same species"], groups["different species"]

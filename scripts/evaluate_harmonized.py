@@ -57,8 +57,17 @@ def main():
 
     # The metric the model was trained with (Euclidean for checkpoints saved before the option).
     metric = state.get("config", {}).get("train", {}).get("metric", "euclidean")
-    extra = ("euclidean",) if metric != "euclidean" else ()
-    results = evaluate(model, config.data_root, device, config.extract_batch_size, metric=metric, extra_metrics=extra)
+    if metric == "mahalanobis":  # whitened space of the checkpoint, plus raw Euclidean as secondary
+        w = state["whitening"].to(device)
+        results = evaluate(lambda x: model(x) @ w.T, config.data_root, device, config.extract_batch_size)
+        raw = evaluate(model, config.data_root, device, config.extract_batch_size, check=False)
+        results["metric"] = "mahalanobis"
+        for n_shot in (1, 5):
+            results[f"{n_shot}shot_euclidean"] = raw[f"{n_shot}shot"]
+    else:
+        extra = ("euclidean",) if metric != "euclidean" else ()
+        results = evaluate(model, config.data_root, device, config.extract_batch_size, metric=metric,
+                           extra_metrics=extra)
     print_results(results, f"{config.run_name} (checkpoint from step {state.get('step', '?')})")
 
     out = checkpoint.parent / "test_shared.json"  # next to the checkpoint that was evaluated

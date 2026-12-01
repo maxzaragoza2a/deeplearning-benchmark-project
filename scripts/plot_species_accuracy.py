@@ -2,7 +2,8 @@
 
 For every species of the shared test pool (46 species with at least 6 test images), the
 share of its queries classified correctly, over all the shared episodes it appears in
-(nearest prototype with the metric of the run, squared Euclidean or cosine, on raw embeddings: the main evaluation).
+(nearest prototype with the metric of the run: squared Euclidean, cosine, or Euclidean on the
+whitened embeddings of a Mahalanobis run; the main evaluation).
 Each species is a query about 100 times, so a per-species accuracy carries a 95% CI of
 roughly +/- 8 points: compare species only when their gap is larger.
 
@@ -38,7 +39,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
 from common.protocol import load_episodes  # noqa: E402
-from plot_embedding_map import INK_2, INK_3, PALETTE, short, split_embeddings  # noqa: E402
+from plot_embedding_map import INK_2, INK_3, PALETTE, classifier_space, short, split_embeddings  # noqa: E402
 from src.utils.config import load_config  # noqa: E402
 
 
@@ -128,7 +129,8 @@ def main():
     out_dir.mkdir(parents=True, exist_ok=True)
     table = {}
     for n_shot in episodes["protocol"]["shots"]:
-        tally = species_accuracy(embeddings, cached_paths, episodes, n_shot, config.train.metric)
+        space, metric = classifier_space(config, embeddings)
+        tally = species_accuracy(space, cached_paths, episodes, n_shot, metric)
         accuracy = {s: c / t for s, (c, t) in tally.items()}
         totals = {s: t for s, (_, t) in tally.items()}
         overall = sum(c for c, _ in tally.values()) / sum(t for _, t in tally.values())
