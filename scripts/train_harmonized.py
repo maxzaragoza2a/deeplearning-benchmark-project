@@ -45,7 +45,7 @@ from common.protocol import IMAGENET_MEAN, IMAGENET_STD, evaluate, print_results
 from src.data.dataset import build_index, load_images  # noqa: E402
 from src.data.episodes import EpisodeSampler  # noqa: E402
 from src.models.conv4 import Conv4, ImagePreprocessor, embed_images  # noqa: E402
-from src.models.prwn import compute_prototypes, prototype_logits, prwn_loss  # noqa: E402
+from src.models.prwn import METRICS, compute_prototypes, prototype_logits, prwn_loss  # noqa: E402
 from src.models.resnet12 import ResNet12  # noqa: E402
 from src.utils.config import load_config  # noqa: E402
 
@@ -61,13 +61,20 @@ def build_backbone(config) -> nn.Module:
     raise ValueError(f"Unknown model for the harmonized runs: {config.model} (expected one of {BACKBONES})")
 
 
-def build_optimizer(parameters, cfg) -> torch.optim.Optimizer:
-    """AdamW (default) or SGD with momentum, from the `train` section of the config."""
+def build_optimizer(parameters, cfg, no_decay=()) -> torch.optim.Optimizer:
+    """AdamW (default) or SGD with momentum, from the `train` section of the config.
+
+    `no_decay`: extra parameters trained without weight decay (the learned temperature:
+    weight decay would pull it towards 0 and flatten the softmax).
+    """
+    groups = [{"params": list(parameters)}]
+    if no_decay:
+        groups.append({"params": list(no_decay), "weight_decay": 0.0})
     if cfg.optimizer == "adamw":
-        return torch.optim.AdamW(parameters, lr=cfg.lr, weight_decay=cfg.weight_decay)
+        return torch.optim.AdamW(groups, lr=cfg.lr, weight_decay=cfg.weight_decay)
     if cfg.optimizer == "sgd":
         return torch.optim.SGD(
-            parameters, lr=cfg.lr, momentum=cfg.momentum, nesterov=cfg.nesterov, weight_decay=cfg.weight_decay
+            groups, lr=cfg.lr, momentum=cfg.momentum, nesterov=cfg.nesterov, weight_decay=cfg.weight_decay
         )
     raise ValueError(f"Unknown optimizer: {cfg.optimizer} (expected adamw or sgd)")
 
@@ -102,7 +109,8 @@ def class_pools(labels: np.ndarray) -> dict[int, np.ndarray]:
     return {int(c): np.flatnonzero(labels == c) for c in np.unique(labels)}
 
 
-def validate(embeddings: torch.Tensor, sampler: EpisodeSampler, n_episodes: int, seed: int, scale: float) -> dict:
+def validate(embeddings: torch.Tensor, sampler: EpisodeSampler, n_episodes: int, seed: int, scale: float,
+             metric: str = "euclidean") -> dict:
     """Nearest-prototype accuracy on `n_episodes` valid episodes, always the same ones (fixed seed)."""
     rng = np.random.default_rng(seed)
     targets = torch.arange(sampler.n_way).repeat_interleave(sampler.n_query)
@@ -110,7 +118,7 @@ def validate(embeddings: torch.Tensor, sampler: EpisodeSampler, n_episodes: int,
     for _ in range(n_episodes):
         episode = sampler.sample(rng)
         prototypes = compute_prototypes(embeddings[episode.support])
-        predictions = prototype_logits(embeddings[episode.query], prototypes, scale).argmax(1)
+        predictions = prototype_logits(embeddings[episode.query], prototypes, scale, metric).argmax(1)
         scores.append((predictions == targets).float().mean().item())
     scores = np.array(scores)
     return {
@@ -144,6 +152,8 @@ def main():
     cfg, device = config.train, config.resolve_device()
     if cfg.labeled_ratio < 1.0:
         sys.exit("The shared protocol trains with every label: set train.labeled_ratio to 1.0.")
+    if cfg.metric not in METRICS:
+        sys.exit(f"Unknown train.metric: {cfg.metric} (expected one of {METRICS})")
 
     torch.manual_seed(config.seed)
     rng = np.random.default_rng(config.seed)
@@ -181,8 +191,14 @@ def main():
     with torch.no_grad():
         dim = model.eval()(preprocess.eval()(train_images[:1])).shape[1]
     print(f"{config.model}: {n_params / 1e6:.2f} M parameters, embedding dimension {dim}, on {device}")
-    optimizer = build_optimizer(model.parameters(), cfg)
+    # Temperature of the logits: fixed (distance_scale) or learned, as exp(log_scale) so it stays > 0.
+    log_scale = None
+    if cfg.learn_scale:
+        log_scale = nn.Parameter(torch.tensor(math.log(cfg.distance_scale), device=device))
+    current_scale = (lambda: log_scale.exp()) if log_scale is not None else (lambda: cfg.distance_scale)
+    optimizer = build_optimizer(model.parameters(), cfg, no_decay=[log_scale] if log_scale is not None else ())
     scheduler = build_scheduler(optimizer, cfg)
+    print(f"Metric: {cfg.metric}, scale {cfg.distance_scale}" + (" (learned)" if cfg.learn_scale else " (fixed)"))
     print(f"Optimizer: {cfg.optimizer} (lr {cfg.lr}, weight decay {cfg.weight_decay}"
           + (f", momentum {cfg.momentum}, nesterov {cfg.nesterov}" if cfg.optimizer == "sgd" else "")
           + f"), {cfg.lr_schedule} schedule over {cfg.n_steps} steps")
@@ -206,7 +222,7 @@ def main():
             query.view(cfg.n_way, cfg.n_query, -1),
             query if use_rw else None,  # the walk sees the queries, never their labels
             cfg.lambda_rw, cfg.rw_steps, cfg.rw_decay, cfg.rw_smoothing, cfg.visit_weight,
-            cfg.distance_scale,
+            current_scale(), cfg.metric,
         )
         if not math.isfinite(stats["loss"]):
             sys.exit(f"Non-finite loss at step {step}: {stats}")
@@ -219,8 +235,9 @@ def main():
 
         if step % cfg.eval_every == 0 or step == cfg.n_steps:
             val_embeddings = embed_images(model, preprocess, images["val"], device, config.extract_batch_size)
-            val = validate(val_embeddings, val_sampler, cfg.n_val_episodes, config.seed, cfg.distance_scale)
-            row = {"step": step, "seconds": round(time.time() - start)}
+            scale_now = float(current_scale())
+            val = validate(val_embeddings, val_sampler, cfg.n_val_episodes, config.seed, scale_now, cfg.metric)
+            row = {"step": step, "seconds": round(time.time() - start), "scale": scale_now}
             row.update({f"train_{key}": float(np.mean([s[key] for s in window])) for key in window[0]})
             row.update({"val_accuracy": val["accuracy"], "val_ci95": val["ci95"]})
             history.append(row)
@@ -228,12 +245,14 @@ def main():
             print(
                 f"step {step:>6}/{cfg.n_steps} | loss {row['train_loss']:.3f} "
                 f"| train acc {100 * row['train_accuracy']:.1f} % | val acc {val['accuracy']:.2f} "
-                f"+/- {val['ci95']:.2f} % | {row['seconds']} s",
+                f"+/- {val['ci95']:.2f} %" + (f" | scale {scale_now:.2f}" if cfg.learn_scale else "")
+                + f" | {row['seconds']} s",
                 flush=True,
             )
             if val["accuracy"] > best["accuracy"]:
-                best = {"accuracy": val["accuracy"], "ci95": val["ci95"], "step": step}
-                torch.save({"model": model.state_dict(), "step": step, "config": config.raw}, checkpoint)
+                best = {"accuracy": val["accuracy"], "ci95": val["ci95"], "step": step, "scale": scale_now}
+                torch.save({"model": model.state_dict(), "step": step, "scale": scale_now, "config": config.raw},
+                           checkpoint)
 
     with open(config.run_dir / "history.csv", "w", newline="", encoding="utf-8") as handle:
         writer = csv.DictWriter(handle, fieldnames=list(history[0]))
@@ -245,6 +264,8 @@ def main():
         "device": device,
         "method": "PRWN" if use_rw else "ProtoNet (PRWN code, lambda_rw = 0)",
         "backbone": config.model,
+        "metric": cfg.metric,
+        "learned_scale": cfg.learn_scale,
         "n_parameters": n_params,
         "embedding_dim": dim,
         "n_train_images": len(index["train"]),
@@ -260,7 +281,11 @@ def main():
         del train_images, images
         model.load_state_dict(torch.load(checkpoint, map_location=device)["model"])
         model.eval()
-        metrics["test"] = evaluate(model, config.data_root, device, config.extract_batch_size)
+        # Main scores with the metric the model was trained with; a cosine model also reports
+        # the Euclidean scores on the same embeddings (secondary).
+        extra = ("euclidean",) if cfg.metric != "euclidean" else ()
+        metrics["test"] = evaluate(model, config.data_root, device, config.extract_batch_size,
+                                   metric=cfg.metric, extra_metrics=extra)
         print_results(metrics["test"], f"{config.run_name} (best valid step {best['step']})")
 
     with open(config.run_dir / "metrics.json", "w", encoding="utf-8") as handle:

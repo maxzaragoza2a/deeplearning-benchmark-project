@@ -2,7 +2,7 @@
 
 For every species of the shared test pool (46 species with at least 6 test images), the
 share of its queries classified correctly, over all the shared episodes it appears in
-(nearest prototype, squared Euclidean distance, raw embeddings: the main evaluation).
+(nearest prototype with the metric of the run, squared Euclidean or cosine, on raw embeddings: the main evaluation).
 Each species is a query about 100 times, so a per-species accuracy carries a 95% CI of
 roughly +/- 8 points: compare species only when their gap is larger.
 
@@ -31,6 +31,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import torch  # noqa: E402
+import torch.nn.functional as F  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -45,7 +46,8 @@ def nfc(text: str) -> str:
     return unicodedata.normalize("NFC", text)
 
 
-def species_accuracy(embeddings: torch.Tensor, cached_paths: list[str], episodes: dict, n_shot: int) -> dict:
+def species_accuracy(embeddings: torch.Tensor, cached_paths: list[str], episodes: dict, n_shot: int,
+                     metric: str = "euclidean") -> dict:
     """{species: (correct, total)} over the shared episodes, nearest prototype on raw embeddings."""
     position = {nfc(path): k for k, path in enumerate(cached_paths)}
     split = episodes["protocol"]["split"]
@@ -57,7 +59,10 @@ def species_accuracy(embeddings: torch.Tensor, cached_paths: list[str], episodes
         block = embeddings[torch.tensor(rows)]  # (n_way, per_class, d)
         prototypes = block[:, :n_shot].mean(dim=1)
         queries = block[:, -n_query:].reshape(-1, block.shape[-1])
-        predicted = torch.cdist(queries, prototypes).argmin(dim=1).tolist()
+        if metric == "cosine":  # the metric the model was trained and tested with
+            predicted = (F.normalize(queries, dim=1) @ F.normalize(prototypes, dim=1).T).argmax(dim=1).tolist()
+        else:
+            predicted = torch.cdist(queries, prototypes).argmin(dim=1).tolist()
         for q, guess in enumerate(predicted):
             name = episode["classes"][q // n_query]
             counts = tally.setdefault(name, [0, 0])
@@ -123,7 +128,7 @@ def main():
     out_dir.mkdir(parents=True, exist_ok=True)
     table = {}
     for n_shot in episodes["protocol"]["shots"]:
-        tally = species_accuracy(embeddings, cached_paths, episodes, n_shot)
+        tally = species_accuracy(embeddings, cached_paths, episodes, n_shot, config.train.metric)
         accuracy = {s: c / t for s, (c, t) in tally.items()}
         totals = {s: t for s, (_, t) in tally.items()}
         overall = sum(c for c, _ in tally.values()) / sum(t for _, t in tally.values())

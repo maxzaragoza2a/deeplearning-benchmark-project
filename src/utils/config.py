@@ -74,6 +74,10 @@ class TrainConfig:
     lr_schedule: str = "cosine"  # cosine (down to 0 over n_steps) | step (one drop)
     lr_milestone: float = 0.7  # step only: fraction of n_steps at which the lr drops
     lr_gamma: float = 0.1  # step only: lr multiplier at the milestone
+    # Metric of the prototype logits, the random walk, validation and test
+    # (scripts/train_harmonized.py only; the defaults reproduce the Euclidean runs).
+    metric: str = "euclidean"  # euclidean | cosine
+    learn_scale: bool = False  # true: distance_scale is the initial value of a learned temperature
 
 
 @dataclass

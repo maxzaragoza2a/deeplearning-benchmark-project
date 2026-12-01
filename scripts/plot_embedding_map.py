@@ -98,7 +98,11 @@ def main():
 
     # Nearest neighbour in the 640-d space (the one the classifier uses), each image excluded
     # from its own search. Only images whose species has at least 2 test images count.
-    distances = torch.cdist(embeddings, embeddings)
+    if config.train.metric == "cosine":  # nearest = largest cosine, as the classifier sees it
+        unit = torch.nn.functional.normalize(embeddings, dim=1)
+        distances = -(unit @ unit.T)
+    else:
+        distances = torch.cdist(embeddings, embeddings)
     distances.fill_diagonal_(float("inf"))
     nearest = distances.argmin(dim=1).numpy()
     counted = np.array([species_count[s] >= 2 for s in species])

@@ -152,3 +152,52 @@ def test_set_overrides_are_nested_and_typed():
     }
     with pytest.raises(ValueError):
         parse_sets(["train.lr"])
+
+
+# --------------------------------------------------------------------------- cosine metric
+
+def test_cosine_logits_ignore_the_norm_and_scale_with_the_temperature():
+    from src.models.prwn import prototype_logits
+
+    points, prototypes = torch.randn(6, 16), torch.randn(5, 16)
+    base = prototype_logits(points, prototypes, 1.0, "cosine")
+    assert base.abs().max() <= 1 + 1e-6  # cosine values
+    assert torch.allclose(prototype_logits(3 * points, 0.5 * prototypes, 1.0, "cosine"), base, atol=1e-5)
+    assert torch.allclose(prototype_logits(points, prototypes, 10.0, "cosine"), 10 * base, atol=1e-5)
+    # Euclidean stays the default and unchanged.
+    assert torch.allclose(prototype_logits(points, prototypes, 2.0),
+                          -2.0 * torch.cdist(points, prototypes).pow(2), atol=1e-3)
+
+
+def test_prwn_loss_backpropagates_into_a_learned_temperature():
+    from src.models.prwn import prwn_loss
+
+    log_scale = torch.nn.Parameter(torch.tensor(np.log(10.0), dtype=torch.float32))
+    support = torch.randn(5, 1, 8, requires_grad=True)
+    query = torch.randn(5, 1, 8, requires_grad=True)
+    loss, stats = prwn_loss(support, query, query.reshape(-1, 8), 0.5, 3, 0.7, 0.1, 1.0,
+                            log_scale.exp(), "cosine")
+    loss.backward()
+    assert np.isfinite(stats["loss"]) and log_scale.grad is not None and support.grad is not None
+
+
+def test_cosine_protocol_ignores_a_global_rescaling(episodes):
+    embeddings = torch.randn(len(episodes["images"]), 32, generator=torch.Generator().manual_seed(1))
+    plain = episode_accuracies(embeddings, episodes, 1, metric="cosine")
+    assert np.allclose(episode_accuracies(embeddings * 3.0, episodes, 1, metric="cosine"), plain)
+    # Separable embeddings: perfect with cosine too.
+    classes = sorted({image["path"].split("/")[0] for image in episodes["images"]})
+    onehot = torch.eye(len(classes))[[classes.index(image["path"].split("/")[0]) for image in episodes["images"]]]
+    assert episode_accuracies(onehot, episodes, 5, metric="cosine").mean() == 1.0
+
+
+def test_learned_temperature_has_no_weight_decay():
+    from types import SimpleNamespace
+
+    from scripts.train_harmonized import build_optimizer
+
+    cfg = SimpleNamespace(optimizer="sgd", lr=0.003, weight_decay=5e-4, momentum=0.9, nesterov=True)
+    scale = torch.nn.Parameter(torch.tensor(2.3))
+    optimizer = build_optimizer([torch.nn.Parameter(torch.zeros(3))], cfg, no_decay=[scale])
+    assert optimizer.param_groups[0]["weight_decay"] == 5e-4
+    assert optimizer.param_groups[1]["weight_decay"] == 0.0 and optimizer.param_groups[1]["params"] == [scale]

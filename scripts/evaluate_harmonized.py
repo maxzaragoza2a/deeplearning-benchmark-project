@@ -3,7 +3,7 @@
 Reloads `results/<run_name>/best_model.pt` (or `--checkpoint`), rebuilds the backbone
 named in the config (ResNet-12 or Conv-4) and runs `common.protocol.evaluate`: the
 1000 frozen episodes, with and without CL2N. The scores are written to
-`results/<run_name>/test_shared.json`.
+`test_shared.json` next to the checkpoint.
 
 Examples:
     python scripts/evaluate_harmonized.py --config configs/harmonized/prwn_resnet12.yaml
@@ -55,10 +55,13 @@ def main():
     model.load_state_dict(state["model"])
     model.eval()
 
-    results = evaluate(model, config.data_root, device, config.extract_batch_size)
+    # The metric the model was trained with (Euclidean for checkpoints saved before the option).
+    metric = state.get("config", {}).get("train", {}).get("metric", "euclidean")
+    extra = ("euclidean",) if metric != "euclidean" else ()
+    results = evaluate(model, config.data_root, device, config.extract_batch_size, metric=metric, extra_metrics=extra)
     print_results(results, f"{config.run_name} (checkpoint from step {state.get('step', '?')})")
 
-    out = config.run_dir / "test_shared.json"
+    out = checkpoint.parent / "test_shared.json"  # next to the checkpoint that was evaluated
     with open(out, "w", encoding="utf-8") as handle:
         json.dump({"checkpoint": str(checkpoint), "step": state.get("step"), "test": results}, handle, indent=2)
     print(f"Written to {out}")

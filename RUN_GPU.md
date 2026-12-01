@@ -181,3 +181,53 @@ CUDA_VISIBLE_DEVICES=0 nohup python scripts/train_harmonized.py --config configs
 
 Résultats dans `results/harmonized_prwn_resnet12_sgd/`. Rapporter les 4 scores de test à
 côté de ceux du run AdamW, avec le classement du balayage.
+
+## 7. PRWN ResNet-12 avec la similarité cosinus
+
+Objectif : remplacer la distance euclidienne au carré par la similarité cosinus, partout à
+la fois (logits des prototypes, transitions de la marche aléatoire, validation, test).
+Tout le reste est identique au run principal `prwn_resnet12_sgd` (données, épisodes,
+SGD, 20 000 pas, test commun). Logits = s x cos(x, c), avec s une température **apprise**
+(initialisée à 10, sans weight decay). Config : `configs/harmonized/prwn_resnet12_cosine.yaml`.
+
+Avant tout lancement, vérifier qu'aucun run ne tourne déjà :
+
+```bash
+ps -u $USER -o pid,etime,cmd | grep -E "train_harmonized|sweep_optimizer" | grep -v grep
+```
+
+### 7.1 Balayage du taux d'apprentissage (4 candidats x 4 000 pas, environ 20 min)
+
+```bash
+nohup python scripts/sweep_optimizer.py --device cuda --config configs/harmonized/prwn_resnet12_cosine.yaml --sweep-name sweep_cosine --only sgd_lr0.03 sgd_lr0.01 sgd_lr0.003 sgd_lr0.001 > sweep_cosine.log 2>&1 &
+
+tail -F results/sweep_cosine/{sgd_lr0.03,sgd_lr0.01,sgd_lr0.003,sgd_lr0.001}/train.log
+```
+
+Chaque ligne de log affiche aussi la température apprise (`scale`). Classement final dans
+`sweep_cosine.log` et `results/sweep_cosine/summary.csv` (jugé sur `valid` seulement).
+
+### 7.2 Run complet
+
+Reporter le meilleur taux dans `configs/harmonized/prwn_resnet12_cosine.yaml` (`train.lr`), puis :
+
+```bash
+CUDA_VISIBLE_DEVICES=0 nohup python scripts/train_harmonized.py --config configs/harmonized/prwn_resnet12_cosine.yaml --device cuda > prwn_resnet12_cosine.log 2>&1 &
+```
+
+Le test affiche 6 scores : `1shot` / `5shot` en cosinus (principal), `*_cl2n`, et
+`*_euclidean` (mêmes embeddings, distance euclidienne, en secondaire).
+
+### 7.3 Analyses (comme pour le run euclidien)
+
+Les scripts lisent la métrique dans la config : passer la config cosinus et un titre.
+
+```bash
+python scripts/plot_embedding_map.py --config configs/harmonized/prwn_resnet12_cosine.yaml --label "PRWN + ResNet-12 (cosine)"
+
+python scripts/plot_similarity.py --config configs/harmonized/prwn_resnet12_cosine.yaml --label "PRWN + ResNet-12 (cosine)"
+
+python scripts/plot_species_accuracy.py --config configs/harmonized/prwn_resnet12_cosine.yaml --label "PRWN + ResNet-12 (cosine)"
+```
+
+Figures dans `figures/insights/prwn_resnet12_cosine/`.

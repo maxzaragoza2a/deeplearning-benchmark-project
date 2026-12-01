@@ -1,0 +1,16 @@
+# PRWN + ResNet-12 with the cosine (angular) similarity instead of the squared Euclidean
+# distance, in the prototype logits, the random-walk transitions, validation and test.
+# Everything else (data, preprocessing, episodes, 20,000 steps, SGD, validation, shared
+# test) is identical to prwn_resnet12_sgd.yaml, the Euclidean main run.
+#
+# logits = s * cos(x, c): s is a learned temperature (initial value 10, no weight decay).
+# Without it the softmax over cosines in [-1, 1] stays nearly uniform.
+# The SGD learning rate is chosen on `valid` with
+#   python scripts/sweep_optimizer.py --config configs/harmonized/prwn_resnet12_cosine.yaml --sweep-name sweep_cosine
+base: prwn_resnet12_sgd.yaml
+run_name: harmonized_prwn_resnet12_cosine
+train:
+  metric: cosine
+  distance_scale: 10.0           # initial temperature s
+  learn_scale: true              # s is learned (as exp(log s), so it stays positive)
+  lr: 0.003                      # TO CONFIRM with the sweep on valid (0.003 = best for the Euclidean run)

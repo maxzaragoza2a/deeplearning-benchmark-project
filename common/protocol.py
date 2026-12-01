@@ -147,8 +147,19 @@ def cl2n(embeddings: torch.Tensor, train_mean: torch.Tensor) -> torch.Tensor:
     return F.normalize(embeddings - train_mean, p=2, dim=1)
 
 
-def episode_accuracies(embeddings: torch.Tensor, episodes: dict, n_shot: int, chunk: int = 100) -> np.ndarray:
-    """Accuracy of each episode with `n_shot` support images per class, nearest prototype."""
+METRICS = ("euclidean", "cosine")
+
+
+def episode_accuracies(embeddings: torch.Tensor, episodes: dict, n_shot: int, chunk: int = 100,
+                       metric: str = "euclidean") -> np.ndarray:
+    """Accuracy of each episode with `n_shot` support images per class, nearest prototype.
+
+    metric: "euclidean" (squared Euclidean distance, the shared default) or "cosine"
+    (largest cosine similarity between the query and the prototype, i.e. the mean of the
+    raw support embeddings).
+    """
+    if metric not in METRICS:
+        raise ValueError(f"Unknown metric: {metric} (expected one of {METRICS})")
     n_query = episodes["protocol"]["n_query"]
     indices = torch.tensor([episode["images"] for episode in episodes["episodes"]])  # (E, n_way, per_class)
     n_way = indices.shape[1]
@@ -158,7 +169,10 @@ def episode_accuracies(embeddings: torch.Tensor, episodes: dict, n_shot: int, ch
         block = embeddings[indices[start : start + chunk]]  # (e, n_way, per_class, d)
         prototypes = block[:, :, :n_shot].mean(dim=2)  # (e, n_way, d)
         queries = block[:, :, -n_query:].flatten(1, 2)  # (e, n_way * n_query, d)
-        distances = torch.cdist(queries, prototypes).pow(2)  # squared Euclidean
+        if metric == "euclidean":
+            distances = torch.cdist(queries, prototypes).pow(2)  # squared Euclidean
+        else:
+            distances = -(F.normalize(queries, dim=-1) @ F.normalize(prototypes, dim=-1).transpose(1, 2))
         correct = distances.argmin(dim=2) == targets
         accuracies.append(correct.float().mean(dim=1))
     return torch.cat(accuracies).numpy()
@@ -181,6 +195,8 @@ def evaluate(
     batch_size: int = 64,
     episodes_file: str | Path = EPISODES_FILE,
     check: bool = True,
+    metric: str = "euclidean",
+    extra_metrics: tuple[str, ...] = (),
 ) -> dict:
     """Runs the shared protocol and returns the four scores.
 
@@ -188,6 +204,9 @@ def evaluate(
                 Usually the model itself, already in `eval()` mode. A model that returns several
                 outputs needs a small wrapper, e.g. `lambda x: model(x)[0]`.
     data_root : the ds_FSL_224x204 folder (the one containing train/, valid/, test/).
+    metric    : metric of the main scores: "euclidean" (shared default) or "cosine", for a model
+                trained with it. `extra_metrics` adds `<k>shot_<metric>` scores on the same
+                embeddings (raw, no CL2N), e.g. ("euclidean",) for a cosine model.
     """
     episodes = load_episodes(episodes_file)
     if check:
@@ -197,16 +216,19 @@ def evaluate(
     train_mean = embed_paths(embed, list_split(data_root, "train"), device, batch_size).mean(dim=0, keepdim=True)
     test_cl2n = cl2n(test, train_mean)
 
-    results = {"n_episodes": len(episodes["episodes"]), "n_way": episodes["protocol"]["n_way"]}
+    results = {"n_episodes": len(episodes["episodes"]), "n_way": episodes["protocol"]["n_way"], "metric": metric}
     for n_shot in episodes["protocol"]["shots"]:
-        results[f"{n_shot}shot"] = summarize(episode_accuracies(test, episodes, n_shot))
-        results[f"{n_shot}shot_cl2n"] = summarize(episode_accuracies(test_cl2n, episodes, n_shot))
+        results[f"{n_shot}shot"] = summarize(episode_accuracies(test, episodes, n_shot, metric=metric))
+        results[f"{n_shot}shot_cl2n"] = summarize(episode_accuracies(test_cl2n, episodes, n_shot, metric=metric))
+        for extra in extra_metrics:
+            results[f"{n_shot}shot_{extra}"] = summarize(episode_accuracies(test, episodes, n_shot, metric=extra))
     return results
 
 
 def print_results(results: dict, title: str = "") -> None:
     header = f"{title} - " if title else ""
-    print(f"{header}{results['n_way']}-way, {results['n_episodes']} shared test episodes")
+    metric = results.get("metric", "euclidean")
+    print(f"{header}{results['n_way']}-way, {results['n_episodes']} shared test episodes, {metric} metric")
     for key, value in results.items():
         if isinstance(value, dict):
-            print(f"  {key:<12} {value['accuracy']:6.2f} +/- {value['ci95']:.2f} %")
+            print(f"  {key:<16} {value['accuracy']:6.2f} +/- {value['ci95']:.2f} %")

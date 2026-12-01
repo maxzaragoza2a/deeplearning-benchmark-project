@@ -13,6 +13,7 @@ The ranking is written to results/sweep_optimizer/summary.csv. Then set the winn
 Examples:
     python scripts/sweep_optimizer.py --device cuda
     python scripts/sweep_optimizer.py --device cuda --steps 4000 --only sgd_lr0.03 sgd_lr0.01
+    python scripts/sweep_optimizer.py --device cuda --config configs/harmonized/prwn_resnet12_cosine.yaml         --sweep-name sweep_cosine --only sgd_lr0.03 sgd_lr0.01 sgd_lr0.003 sgd_lr0.001
 """
 
 import argparse
@@ -24,6 +25,8 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+# Defaults: the Euclidean SGD sweep. --config and --sweep-name reuse the same candidates on
+# another run config (e.g. the cosine metric) without mixing their results.
 CONFIG = ROOT / "configs" / "harmonized" / "prwn_resnet12_sgd.yaml"
 SWEEP_DIR = "sweep_optimizer"
 
@@ -93,6 +96,8 @@ def read_candidate(name: str, overrides: dict, run_dir: Path, minutes: float | s
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--steps", type=int, default=4000, help="training steps per candidate")
+    p.add_argument("--config", type=Path, default=CONFIG, help="run config the candidates override")
+    p.add_argument("--sweep-name", default=SWEEP_DIR, help="folder under results/ for this sweep")
     p.add_argument("--device", choices=("auto", "cpu", "cuda"), default="auto")
     p.add_argument("--only", nargs="+", choices=sorted(CANDIDATES), help="run a subset of the candidates")
     p.add_argument("--results-dir", type=Path, default=ROOT / "results")
@@ -100,9 +105,11 @@ def main():
                    help="extra override passed to every candidate (quick checks only, e.g. limit_per_class=2)")
     args = p.parse_args()
     args.results_dir = args.results_dir.resolve()
+    global CONFIG, SWEEP_DIR
+    CONFIG, SWEEP_DIR = args.config.resolve(), args.sweep_name
 
     names = args.only or list(CANDIDATES)
-    print(f"{len(names)} candidates x {args.steps} steps, selection on valid only (test never run)")
+    print(f"{len(names)} candidates x {args.steps} steps on {CONFIG.name}, selection on valid only (test never run)")
     rows = []
     for name in names:
         print(f"  {name} ...", end=" ", flush=True)
