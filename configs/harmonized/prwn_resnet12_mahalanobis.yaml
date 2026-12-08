@@ -1,0 +1,19 @@
+# PRWN + ResNet-12 with a shrinkage Mahalanobis distance instead of the squared Euclidean
+# distance, in the prototype logits, the random-walk transitions, validation and test.
+# Everything else (data, preprocessing, episodes, 20,000 steps, SGD, validation, shared test,
+# logit scale 1) is identical to prwn_resnet12_sgd.yaml, the Euclidean main run.
+#
+# Mahalanobis = Euclidean after a whitening W = Sigma_a^(-1/2) (src/models/whitening.py):
+# - Sigma: covariance shared by all species, within-class (LDA), estimated on the train
+#   embeddings, re-estimated every eval_every (500) steps, no gradient through it;
+# - Sigma_a = (1 - a) Sigma + a tr(Sigma)/d I, a = 0.9: the best setting on valid of the
+#   test-time study (scripts/eval_mahalanobis.py: +1.3 points on test without retraining);
+# - W keeps the mean variance, so a = 1 is exactly the Euclidean run.
+# The SGD learning rate is chosen on `valid` with
+#   python scripts/sweep_optimizer.py --config configs/harmonized/prwn_resnet12_mahalanobis.yaml --sweep-name sweep_mahalanobis
+base: prwn_resnet12_sgd.yaml
+run_name: harmonized_prwn_resnet12_mahalanobis
+train:
+  metric: mahalanobis
+  mahalanobis_shrinkage: 0.9
+  lr: 0.003                      # TO CONFIRM with the sweep on valid (0.003 = best for the Euclidean run)
