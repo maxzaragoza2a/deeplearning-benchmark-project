@@ -1,0 +1,47 @@
+species,genus,queries,accuracy_1shot,accuracy_5shot
+Aedes polynesiensis,Aedes,120,99.2,100.0
+Anopheles pharoensis,Anopheles,118,99.2,100.0
+Anopheles darlingi,Anopheles,114,99.1,100.0
+Glossina longipalpis,Glossina,113,98.2,98.2
+Phlebotomus ariasi,Phlebotomus,130,96.2,99.2
+Anopheles cinereus,Anopheles,116,95.7,100.0
+Culex insignis,Culex,102,95.1,100.0
+Anopheles gambiae,Anopheles,99,94.9,97.0
+Anopheles paludis,Anopheles,101,94.1,99.0
+Anopheles funestus,Anopheles,123,93.5,97.6
+Aedes detritus,Aedes,104,93.3,99.0
+Orthopodomyia reunionensis,Orthopodomyia,113,92.9,100.0
+Anopheles mascarensis,Anopheles,95,92.6,96.8
+Culex tritaeniorhynchus,Culex,106,92.5,97.2
+Aedes albopictus,Aedes,112,92.0,92.9
+Glossina fuscipes fuscipes,Glossina,111,90.1,94.6
+Anopheles squamosus,Anopheles,106,89.6,92.5
+Glossina calliginea,Glossina,117,88.9,93.2
+Phlebotomus orientalis,Phlebotomus,115,87.8,87.8
+Anopheles coluzzii,Anopheles,109,87.2,99.1
+Glossina morsitans morsitans,Glossina,99,86.9,92.9
+Culicoïdes nubeculosus,Culicoïdes,111,84.7,90.1
+Glossina palpalis gambiense,Glossina,123,84.6,92.7
+Glossina fusca fusca,Glossina,120,84.2,88.3
+Lutzomyia migonei,Lutzomyia,101,84.2,90.1
+Aedes aegypti,Aedes,106,84.0,95.3
+Culex neavei,Culex,86,83.7,91.9
+Lutzomyia longipalpis,Lutzomyia,126,83.3,90.5
+Phlebotomus sergenti,Phlebotomus,94,83.0,94.7
+Phlebotomus arabicus,Phlebotomus,116,82.8,90.5
+Anopheles arabiensis,Anopheles,96,81.2,96.9
+Glossina tachinoïdes,Glossina,89,79.8,88.8
+Glossina palpalis palpalis,Glossina,101,79.2,85.1
+Culex  quinquefaciatus,Culex,110,78.2,94.5
+Glossina fuscipes quazensis,Glossina,104,77.9,94.2
+Anopheles obscurus,Anopheles,108,77.8,88.9
+Glossina pallidipes,Glossina,116,75.9,88.8
+Glossina morsitans submorsitans,Glossina,124,75.8,86.3
+Culex univittatus,Culex,114,75.4,92.1
+Phlebotomus argentipes,Phlebotomus,93,74.2,83.9
+Phlebotomus duboscqi,Phlebotomus,117,71.8,90.6
+Sergentomyia schwetzi,Sergentomyia,113,71.7,88.5
+Phlebotomus papatasi,Phlebotomus,88,70.5,89.8
+Glossina morsitans centralis,Glossina,115,67.0,83.5
+Phlebotomus tobbi,Phlebotomus,99,66.7,80.8
+Phlebotomus perniciosus,Phlebotomus,107,66.4,78.5

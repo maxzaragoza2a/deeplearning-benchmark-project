@@ -1,0 +1,55 @@
+nohup: ignoring input
+Train: 1818 images, 118 classes usable in 5-way 1-shot 1-query episodes | Valid: 1819 images, 98 classes usable
+Images loaded in 3 s: train (1818, 3, 204, 224), val (1819, 3, 204, 224)
+resnet12: 9.43 M parameters, embedding dimension 640, on cuda
+Metric: mahalanobis, scale 1.0 (fixed)
+Optimizer: sgd (lr 0.003, weight decay 0.0005, momentum 0.9, nesterov True), cosine schedule over 20000 steps
+Mahalanobis: shared within-class covariance, shrinkage 0.9, re-estimated on the train embeddings every 500 steps
+step    500/20000 | loss 3.299 | train acc 75.6 % | val acc 76.36 +/- 1.63 % | 189 s
+step   1000/20000 | loss 2.979 | train acc 84.3 % | val acc 82.32 +/- 1.57 % | 367 s
+step   1500/20000 | loss 2.853 | train acc 88.4 % | val acc 83.52 +/- 1.53 % | 540 s
+step   2000/20000 | loss 2.794 | train acc 89.1 % | val acc 84.24 +/- 1.46 % | 714 s
+step   2500/20000 | loss 2.781 | train acc 90.9 % | val acc 83.96 +/- 1.48 % | 889 s
+step   3000/20000 | loss 2.745 | train acc 92.6 % | val acc 84.64 +/- 1.45 % | 1062 s
+step   3500/20000 | loss 2.704 | train acc 93.3 % | val acc 86.44 +/- 1.40 % | 1239 s
+step   4000/20000 | loss 2.628 | train acc 94.1 % | val acc 84.08 +/- 1.52 % | 1414 s
+step   4500/20000 | loss 2.634 | train acc 94.8 % | val acc 85.68 +/- 1.43 % | 1589 s
+step   5000/20000 | loss 2.608 | train acc 94.4 % | val acc 85.64 +/- 1.45 % | 1763 s
+step   5500/20000 | loss 2.616 | train acc 95.0 % | val acc 85.40 +/- 1.43 % | 1936 s
+step   6000/20000 | loss 2.582 | train acc 95.4 % | val acc 86.16 +/- 1.42 % | 2110 s
+step   6500/20000 | loss 2.564 | train acc 95.8 % | val acc 86.76 +/- 1.36 % | 2285 s
+step   7000/20000 | loss 2.536 | train acc 96.6 % | val acc 86.48 +/- 1.36 % | 2462 s
+step   7500/20000 | loss 2.507 | train acc 96.5 % | val acc 86.60 +/- 1.33 % | 2637 s
+step   8000/20000 | loss 2.507 | train acc 96.5 % | val acc 87.72 +/- 1.30 % | 2812 s
+step   8500/20000 | loss 2.469 | train acc 97.3 % | val acc 87.76 +/- 1.30 % | 2987 s
+step   9000/20000 | loss 2.471 | train acc 97.4 % | val acc 87.00 +/- 1.37 % | 3161 s
+step   9500/20000 | loss 2.473 | train acc 97.0 % | val acc 88.56 +/- 1.28 % | 3338 s
+step  10000/20000 | loss 2.467 | train acc 97.1 % | val acc 87.44 +/- 1.28 % | 3512 s
+step  10500/20000 | loss 2.443 | train acc 97.5 % | val acc 86.64 +/- 1.36 % | 3686 s
+step  11000/20000 | loss 2.442 | train acc 97.4 % | val acc 87.44 +/- 1.33 % | 3859 s
+step  11500/20000 | loss 2.443 | train acc 97.5 % | val acc 87.40 +/- 1.32 % | 4033 s
+step  12000/20000 | loss 2.430 | train acc 97.9 % | val acc 87.52 +/- 1.33 % | 4208 s
+step  12500/20000 | loss 2.428 | train acc 98.0 % | val acc 86.44 +/- 1.38 % | 4383 s
+step  13000/20000 | loss 2.397 | train acc 98.5 % | val acc 86.32 +/- 1.41 % | 4557 s
+step  13500/20000 | loss 2.421 | train acc 98.2 % | val acc 86.48 +/- 1.39 % | 4731 s
+step  14000/20000 | loss 2.391 | train acc 98.4 % | val acc 87.28 +/- 1.35 % | 4906 s
+step  14500/20000 | loss 2.395 | train acc 98.5 % | val acc 87.40 +/- 1.31 % | 5080 s
+step  15000/20000 | loss 2.391 | train acc 98.8 % | val acc 86.96 +/- 1.35 % | 5254 s
+step  15500/20000 | loss 2.384 | train acc 98.1 % | val acc 86.44 +/- 1.36 % | 5427 s
+step  16000/20000 | loss 2.384 | train acc 98.2 % | val acc 87.28 +/- 1.36 % | 5603 s
+step  16500/20000 | loss 2.374 | train acc 99.0 % | val acc 86.76 +/- 1.35 % | 5779 s
+step  17000/20000 | loss 2.380 | train acc 98.3 % | val acc 86.16 +/- 1.38 % | 5953 s
+step  17500/20000 | loss 2.368 | train acc 98.2 % | val acc 87.20 +/- 1.33 % | 6126 s
+step  18000/20000 | loss 2.388 | train acc 98.0 % | val acc 87.12 +/- 1.34 % | 6301 s
+step  18500/20000 | loss 2.360 | train acc 98.6 % | val acc 87.36 +/- 1.35 % | 6475 s
+step  19000/20000 | loss 2.376 | train acc 98.9 % | val acc 86.96 +/- 1.32 % | 6651 s
+step  19500/20000 | loss 2.373 | train acc 98.8 % | val acc 87.12 +/- 1.34 % | 6825 s
+step  20000/20000 | loss 2.370 | train acc 98.9 % | val acc 87.12 +/- 1.33 % | 6999 s
+harmonized_prwn_resnet12_mahalanobis (best valid step 9500) - 5-way, 1000 shared test episodes, mahalanobis metric
+  1shot             85.02 +/- 0.97 %
+  1shot_cl2n        84.90 +/- 0.99 %
+  5shot             92.94 +/- 0.74 %
+  5shot_cl2n        92.90 +/- 0.74 %
+  1shot_euclidean   80.42 +/- 1.09 %
+  5shot_euclidean   89.22 +/- 0.88 %
+Results written to /users/maxizara79/deeplearning-benchmark-project-main/results/harmonized_prwn_resnet12_mahalanobis

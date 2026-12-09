@@ -1,0 +1,16 @@
+nohup: ignoring input
+4 candidates x 4000 steps on prwn_resnet12_cosine.yaml, selection on valid only (test never run)
+  sgd_lr0.03 ... best val 83.28 % at step 4000 (21.9 min)
+  sgd_lr0.01 ... best val 83.28 % at step 4000 (21.8 min)
+  sgd_lr0.003 ... best val 85.56 % at step 3500 (21.7 min)
+  sgd_lr0.001 ... best val 84.6 % at step 4000 (21.6 min)
+
+Ranking on valid (5-way 1-shot, 4000 steps):
+  candidate                 best val   +/-   step  last val  train acc
+  sgd_lr0.003                 85.56%  1.43   3500    85.48%      93.3%
+  sgd_lr0.001                 84.60%  1.49   4000    84.60%      91.5%
+  sgd_lr0.03                  83.28%  1.52   4000    83.28%      91.6%
+  sgd_lr0.01                  83.28%  1.51   4000    83.28%      91.4%
+
+Written to /users/maxizara79/deeplearning-benchmark-project-main/results/sweep_cosine/summary.csv
+Candidates within about one CI of the best are tied: prefer the simplest (cosine) among them.

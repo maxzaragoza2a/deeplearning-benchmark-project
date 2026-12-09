@@ -1,0 +1,90 @@
+{
+  "config": {
+    "run_name": "harmonized_prwn_resnet12_cosine",
+    "model": "resnet12",
+    "data_root": "../ds_FSL_224x204",
+    "dedup": false,
+    "limit_per_class": null,
+    "input_size": [
+      224,
+      204
+    ],
+    "extract_batch_size": 64,
+    "device": "cuda",
+    "seed": 0,
+    "results_dir": "results",
+    "conv4": {
+      "hidden_channels": 64,
+      "pool_size": 5
+    },
+    "train": {
+      "n_way": 5,
+      "k_shot": 1,
+      "n_query": 1,
+      "n_unlabeled": 0,
+      "labeled_ratio": 1.0,
+      "lambda_rw": 0.5,
+      "rw_steps": 3,
+      "rw_decay": 0.7,
+      "rw_smoothing": 0.1,
+      "visit_weight": 1.0,
+      "distance_scale": 10.0,
+      "n_steps": 20000,
+      "lr": 0.003,
+      "weight_decay": 0.0005,
+      "eval_every": 500,
+      "n_val_episodes": 500,
+      "optimizer": "sgd",
+      "momentum": 0.9,
+      "nesterov": true,
+      "lr_schedule": "cosine",
+      "metric": "cosine",
+      "learn_scale": true
+    }
+  },
+  "device": "cuda",
+  "method": "PRWN",
+  "backbone": "resnet12",
+  "metric": "cosine",
+  "learned_scale": true,
+  "n_parameters": 9427840,
+  "embedding_dim": 640,
+  "n_train_images": 1818,
+  "n_train_classes_usable": 118,
+  "n_valid_classes_usable": 98,
+  "best_val": {
+    "accuracy": 88.16000065505504,
+    "ci95": 1.281792239617768,
+    "step": 15500,
+    "scale": 25.84999656677246
+  },
+  "test": {
+    "n_episodes": 1000,
+    "n_way": 5,
+    "metric": "cosine",
+    "1shot": {
+      "accuracy": 86.32000732421875,
+      "ci95": 1.004622459411621
+    },
+    "1shot_cl2n": {
+      "accuracy": 83.3600082397461,
+      "ci95": 1.0330300331115723
+    },
+    "1shot_euclidean": {
+      "accuracy": 82.34001159667969,
+      "ci95": 1.0237077474594116
+    },
+    "5shot": {
+      "accuracy": 92.22000885009766,
+      "ci95": 0.7662181854248047
+    },
+    "5shot_cl2n": {
+      "accuracy": 90.34000396728516,
+      "ci95": 0.8298549056053162
+    },
+    "5shot_euclidean": {
+      "accuracy": 89.24000549316406,
+      "ci95": 0.8739517331123352
+    }
+  }
+}
