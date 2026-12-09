@@ -1,0 +1,57 @@
+nohup: ignoring input
+/users/maxizara79/deeplearning-benchmark-project-main/scripts/train_harmonized.py:238: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
+  scale_now = float(current_scale())
+Train: 1818 images, 118 classes usable in 5-way 1-shot 1-query episodes | Valid: 1819 images, 98 classes usable
+Images loaded in 3 s: train (1818, 3, 204, 224), val (1819, 3, 204, 224)
+resnet12: 9.43 M parameters, embedding dimension 640, on cuda
+Metric: cosine, scale 10.0 (learned)
+Optimizer: sgd (lr 0.003, weight decay 0.0005, momentum 0.9, nesterov True), cosine schedule over 20000 steps
+step    500/20000 | loss 3.235 | train acc 71.6 % | val acc 69.72 +/- 1.79 % | scale 21.53 | 180 s
+step   1000/20000 | loss 2.968 | train acc 79.7 % | val acc 78.68 +/- 1.57 % | scale 22.24 | 341 s
+step   1500/20000 | loss 2.833 | train acc 83.9 % | val acc 77.08 +/- 1.70 % | scale 24.26 | 502 s
+step   2000/20000 | loss 2.752 | train acc 87.3 % | val acc 80.80 +/- 1.63 % | scale 24.50 | 661 s
+step   2500/20000 | loss 2.752 | train acc 87.7 % | val acc 82.40 +/- 1.54 % | scale 23.93 | 820 s
+step   3000/20000 | loss 2.704 | train acc 90.0 % | val acc 82.24 +/- 1.55 % | scale 24.89 | 979 s
+step   3500/20000 | loss 2.700 | train acc 89.8 % | val acc 83.96 +/- 1.48 % | scale 25.97 | 1137 s
+step   4000/20000 | loss 2.623 | train acc 92.2 % | val acc 82.96 +/- 1.50 % | scale 26.59 | 1296 s
+step   4500/20000 | loss 2.625 | train acc 92.2 % | val acc 81.64 +/- 1.55 % | scale 27.46 | 1454 s
+step   5000/20000 | loss 2.619 | train acc 91.6 % | val acc 84.88 +/- 1.53 % | scale 28.59 | 1613 s
+step   5500/20000 | loss 2.618 | train acc 92.8 % | val acc 84.72 +/- 1.45 % | scale 26.47 | 1773 s
+step   6000/20000 | loss 2.588 | train acc 93.5 % | val acc 85.72 +/- 1.37 % | scale 25.08 | 1931 s
+step   6500/20000 | loss 2.578 | train acc 93.7 % | val acc 83.32 +/- 1.55 % | scale 26.59 | 2089 s
+step   7000/20000 | loss 2.548 | train acc 95.0 % | val acc 86.08 +/- 1.43 % | scale 26.58 | 2247 s
+step   7500/20000 | loss 2.518 | train acc 95.1 % | val acc 87.08 +/- 1.39 % | scale 24.62 | 2405 s
+step   8000/20000 | loss 2.530 | train acc 94.5 % | val acc 84.60 +/- 1.50 % | scale 26.12 | 2564 s
+step   8500/20000 | loss 2.500 | train acc 95.3 % | val acc 85.64 +/- 1.41 % | scale 26.48 | 2722 s
+step   9000/20000 | loss 2.483 | train acc 95.9 % | val acc 86.20 +/- 1.37 % | scale 26.08 | 2881 s
+step   9500/20000 | loss 2.492 | train acc 95.2 % | val acc 87.72 +/- 1.32 % | scale 26.07 | 3039 s
+step  10000/20000 | loss 2.484 | train acc 96.1 % | val acc 87.12 +/- 1.36 % | scale 25.85 | 3198 s
+step  10500/20000 | loss 2.465 | train acc 95.8 % | val acc 86.36 +/- 1.40 % | scale 26.05 | 3357 s
+step  11000/20000 | loss 2.462 | train acc 96.5 % | val acc 87.24 +/- 1.36 % | scale 26.28 | 3515 s
+step  11500/20000 | loss 2.456 | train acc 95.8 % | val acc 87.20 +/- 1.41 % | scale 25.99 | 3673 s
+step  12000/20000 | loss 2.451 | train acc 97.3 % | val acc 87.08 +/- 1.30 % | scale 26.46 | 3831 s
+step  12500/20000 | loss 2.458 | train acc 96.9 % | val acc 85.88 +/- 1.42 % | scale 25.57 | 3990 s
+step  13000/20000 | loss 2.423 | train acc 97.3 % | val acc 87.40 +/- 1.27 % | scale 25.92 | 4148 s
+step  13500/20000 | loss 2.426 | train acc 97.8 % | val acc 86.92 +/- 1.32 % | scale 26.05 | 4307 s
+step  14000/20000 | loss 2.402 | train acc 97.5 % | val acc 87.76 +/- 1.31 % | scale 26.31 | 4465 s
+step  14500/20000 | loss 2.410 | train acc 97.8 % | val acc 87.68 +/- 1.33 % | scale 26.25 | 4623 s
+step  15000/20000 | loss 2.400 | train acc 98.2 % | val acc 87.36 +/- 1.31 % | scale 26.29 | 4781 s
+step  15500/20000 | loss 2.407 | train acc 97.5 % | val acc 88.16 +/- 1.28 % | scale 25.85 | 4940 s
+step  16000/20000 | loss 2.397 | train acc 97.7 % | val acc 87.60 +/- 1.29 % | scale 25.99 | 5099 s
+step  16500/20000 | loss 2.386 | train acc 98.6 % | val acc 86.44 +/- 1.33 % | scale 26.00 | 5257 s
+step  17000/20000 | loss 2.391 | train acc 98.0 % | val acc 86.96 +/- 1.30 % | scale 25.99 | 5415 s
+step  17500/20000 | loss 2.379 | train acc 97.8 % | val acc 87.12 +/- 1.29 % | scale 26.04 | 5574 s
+step  18000/20000 | loss 2.402 | train acc 97.5 % | val acc 87.04 +/- 1.33 % | scale 26.18 | 5732 s
+step  18500/20000 | loss 2.379 | train acc 97.9 % | val acc 87.52 +/- 1.31 % | scale 26.20 | 5891 s
+step  19000/20000 | loss 2.385 | train acc 97.9 % | val acc 87.12 +/- 1.28 % | scale 26.21 | 6049 s
+step  19500/20000 | loss 2.384 | train acc 98.3 % | val acc 87.08 +/- 1.32 % | scale 26.20 | 6207 s
+step  20000/20000 | loss 2.383 | train acc 98.2 % | val acc 87.00 +/- 1.31 % | scale 26.20 | 6365 s
+harmonized_prwn_resnet12_cosine (best valid step 15500) - 5-way, 1000 shared test episodes, cosine metric
+  1shot             86.32 +/- 1.00 %
+  1shot_cl2n        83.36 +/- 1.03 %
+  1shot_euclidean   82.34 +/- 1.02 %
+  5shot             92.22 +/- 0.77 %
+  5shot_cl2n        90.34 +/- 0.83 %
+  5shot_euclidean   89.24 +/- 0.87 %
+Results written to /users/maxizara79/deeplearning-benchmark-project-main/results/harmonized_prwn_resnet12_cosine

@@ -1,0 +1,9 @@
+method,shots,accuracy,ci95,paired_diff,paired_ci95
+"SGD, Euclidean (main)",1,84.32,0.99,,
+SGD + Mahalanobis at test only,1,85.64,0.99,1.32,0.62
+"Cosine, learned scale",1,86.32,1.0,2.0,0.93
+Mahalanobis in training,1,85.02,0.97,0.7,0.82
+"SGD, Euclidean (main)",5,92.82,0.73,,
+SGD + Mahalanobis at test only,5,94.02,0.67,1.2,0.48
+"Cosine, learned scale",5,92.22,0.77,-0.6,0.75
+Mahalanobis in training,5,92.94,0.74,0.12,0.62

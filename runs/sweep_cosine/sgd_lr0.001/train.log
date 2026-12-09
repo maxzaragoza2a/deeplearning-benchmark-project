@@ -1,0 +1,18 @@
+/users/maxizara79/deeplearning-benchmark-project-main/scripts/train_harmonized.py:238: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
+  scale_now = float(current_scale())
+Train: 1818 images, 118 classes usable in 5-way 1-shot 1-query episodes | Valid: 1819 images, 98 classes usable
+Images loaded in 3 s: train (1818, 3, 204, 224), val (1819, 3, 204, 224)
+resnet12: 9.43 M parameters, embedding dimension 640, on cuda
+Metric: cosine, scale 10.0 (learned)
+Optimizer: sgd (lr 0.001, weight decay 0.0005, momentum 0.9, nesterov True), cosine schedule over 4000 steps
+step    500/4000 | loss 3.356 | train acc 68.2 % | val acc 69.28 +/- 1.79 % | scale 17.64 | 182 s
+step   1000/4000 | loss 2.985 | train acc 78.3 % | val acc 76.44 +/- 1.60 % | scale 20.92 | 340 s
+step   1500/4000 | loss 2.832 | train acc 84.4 % | val acc 79.64 +/- 1.61 % | scale 23.21 | 498 s
+step   2000/4000 | loss 2.748 | train acc 86.8 % | val acc 81.12 +/- 1.62 % | scale 24.56 | 656 s
+step   2500/4000 | loss 2.750 | train acc 87.9 % | val acc 82.52 +/- 1.56 % | scale 25.19 | 815 s
+step   3000/4000 | loss 2.700 | train acc 90.3 % | val acc 84.24 +/- 1.48 % | scale 25.93 | 973 s
+step   3500/4000 | loss 2.689 | train acc 89.4 % | val acc 84.08 +/- 1.50 % | scale 25.93 | 1131 s
+step   4000/4000 | loss 2.637 | train acc 91.5 % | val acc 84.60 +/- 1.49 % | scale 25.98 | 1289 s
+Test skipped (--skip-test).
+Results written to /users/maxizara79/deeplearning-benchmark-project-main/results/sweep_cosine/sgd_lr0.001

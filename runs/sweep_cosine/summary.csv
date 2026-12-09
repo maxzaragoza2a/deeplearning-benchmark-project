@@ -1,0 +1,5 @@
+candidate,optimizer,lr,lr_schedule,weight_decay,status,best_val,best_val_ci95,best_step,last_val,last_train_acc,last_loss,minutes
+sgd_lr0.003,sgd,0.003,cosine,0.0005,ok,85.56,1.43,3500,85.48,93.3,2.584,21.7
+sgd_lr0.001,sgd,0.001,cosine,0.0005,ok,84.6,1.49,4000,84.6,91.5,2.637,21.6
+sgd_lr0.03,sgd,0.03,cosine,0.0005,ok,83.28,1.52,4000,83.28,91.6,2.645,21.9
+sgd_lr0.01,sgd,0.01,cosine,0.0005,ok,83.28,1.51,4000,83.28,91.4,2.651,21.8
