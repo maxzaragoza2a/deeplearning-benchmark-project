@@ -9,7 +9,7 @@ import torch
 from PIL import Image
 
 from common.protocol import (
-    EPISODES_FILE, IMAGE_SIZE, IMAGENET_MEAN, IMAGENET_STD, TRANSFORM, cl2n, episode_accuracies,
+    EPISODES_1SHOT_FILE, EPISODES_FILE, IMAGE_SIZE, IMAGENET_MEAN, IMAGENET_STD, TRANSFORM, cl2n, episode_accuracies,
     load_episodes, load_image,
 )
 from src.data.dataset import DatasetIndex, load_images
@@ -46,6 +46,36 @@ def test_every_episode_is_well_formed(episodes):
         assert all(0 <= i < n_images for i in flat)
         for name, picks in zip(episode["classes"], episode["images"]):
             assert all(episodes["images"][i]["path"].startswith(name + "/") for i in picks)
+
+
+def test_1shot_episode_file_matches_the_group_protocol():
+    episodes = load_episodes(EPISODES_1SHOT_FILE)
+    protocol = episodes["protocol"]
+    assert protocol["n_way"] == 5 and protocol["shots"] == [1] and protocol["n_query"] == 1
+    assert protocol["min_images_per_class"] == 2 and protocol["distinct_images"] is True
+    assert protocol["n_episodes"] == len(episodes["episodes"]) == 1000
+    assert len({image["path"].split("/")[0] for image in episodes["images"]}) == 107
+    n_images = len(episodes["images"])
+    for episode in episodes["episodes"]:
+        assert len(set(episode["classes"])) == 5
+        flat = [i for picks in episode["images"] for i in picks]
+        assert len(flat) == len(set(flat)) == 10 and all(0 <= i < n_images for i in flat)
+        for name, (support, query) in zip(episode["classes"], episode["images"]):
+            assert episodes["images"][support]["path"].startswith(name + "/")
+            assert episodes["images"][query]["path"].startswith(name + "/")
+            md5s = (episodes["images"][support]["md5"], episodes["images"][query]["md5"])
+            assert None in md5s or md5s[0] != md5s[1]  # the query is never a copy of its support
+
+
+def test_episode_accuracies_with_the_1shot_file():
+    episodes = load_episodes(EPISODES_1SHOT_FILE)
+    n_images = len(episodes["images"])
+    # One distinct direction per class: nearest prototype is always right.
+    names = sorted({image["path"].split("/")[0] for image in episodes["images"]})
+    label = [names.index(image["path"].split("/")[0]) for image in episodes["images"]]
+    embeddings = torch.nn.functional.one_hot(torch.tensor(label), len(names)).float()
+    assert embeddings.shape[0] == n_images
+    assert episode_accuracies(embeddings, episodes, n_shot=1).mean() == 1.0
 
 
 # --------------------------------------------------------------------------- preprocessing

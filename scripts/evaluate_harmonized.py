@@ -2,12 +2,15 @@
 
 Reloads `results/<run_name>/best_model.pt` (or `--checkpoint`), rebuilds the backbone
 named in the config (ResNet-12 or Conv-4) and runs `common.protocol.evaluate`: the
-1000 frozen episodes, with and without CL2N. The scores are written to
-`test_shared.json` next to the checkpoint.
+1000 frozen episodes, with and without CL2N. The scores are written next to the
+checkpoint: `test_shared.json` for the default file (`common/test_episodes.json`,
+1-shot and 5-shot on 46 species), `test_shared_1shot.json` with `--episodes 1shot`
+(`common/test_episodes_1shot.json`, 1-shot on the 107 species with at least 2 images).
 
 Examples:
     python scripts/evaluate_harmonized.py --config configs/harmonized/prwn_resnet12.yaml
     python scripts/evaluate_harmonized.py --config configs/harmonized/prwn_conv4_pn.yaml --device cpu
+    python scripts/evaluate_harmonized.py --config configs/harmonized/prwn_resnet12_sgd.yaml --episodes 1shot
 """
 
 import argparse
@@ -21,7 +24,9 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from common.protocol import evaluate, print_results  # noqa: E402
+from common.protocol import EPISODES_1SHOT_FILE, EPISODES_FILE, evaluate, print_results  # noqa: E402
+
+EPISODE_FILES = {"5shot": (EPISODES_FILE, "test_shared.json"), "1shot": (EPISODES_1SHOT_FILE, "test_shared_1shot.json")}
 from src.utils.config import load_config  # noqa: E402
 from train_harmonized import build_backbone  # noqa: E402
 
@@ -32,7 +37,11 @@ def main():
     p.add_argument("--checkpoint", type=Path, help="default: results/<run_name>/best_model.pt")
     p.add_argument("--data-root", type=Path, help="overrides data_root")
     p.add_argument("--device", choices=("auto", "cpu", "cuda"), help="overrides device")
+    p.add_argument("--episodes", choices=tuple(EPISODE_FILES), default="5shot",
+                   help="5shot: common/test_episodes.json (default, 46 species, 1-shot and 5-shot); "
+                        "1shot: common/test_episodes_1shot.json (107 species, 1-shot only)")
     args = p.parse_args()
+    episodes_file, out_name = EPISODE_FILES[args.episodes]
 
     overrides = {}
     if args.data_root:
@@ -59,20 +68,23 @@ def main():
     metric = state.get("config", {}).get("train", {}).get("metric", "euclidean")
     if metric == "mahalanobis":  # whitened space of the checkpoint, plus raw Euclidean as secondary
         w = state["whitening"].to(device)
-        results = evaluate(lambda x: model(x) @ w.T, config.data_root, device, config.extract_batch_size)
-        raw = evaluate(model, config.data_root, device, config.extract_batch_size, check=False)
+        results = evaluate(lambda x: model(x) @ w.T, config.data_root, device, config.extract_batch_size,
+                           episodes_file=episodes_file)
+        raw = evaluate(model, config.data_root, device, config.extract_batch_size, episodes_file=episodes_file,
+                       check=False)
         results["metric"] = "mahalanobis"
-        for n_shot in (1, 5):
-            results[f"{n_shot}shot_euclidean"] = raw[f"{n_shot}shot"]
+        for key in [k for k in raw if k.endswith("shot")]:
+            results[f"{key}_euclidean"] = raw[key]
     else:
         extra = ("euclidean",) if metric != "euclidean" else ()
-        results = evaluate(model, config.data_root, device, config.extract_batch_size, metric=metric,
-                           extra_metrics=extra)
+        results = evaluate(model, config.data_root, device, config.extract_batch_size,
+                           episodes_file=episodes_file, metric=metric, extra_metrics=extra)
     print_results(results, f"{config.run_name} (checkpoint from step {state.get('step', '?')})")
 
-    out = checkpoint.parent / "test_shared.json"  # next to the checkpoint that was evaluated
+    out = checkpoint.parent / out_name  # next to the checkpoint that was evaluated
     with open(out, "w", encoding="utf-8") as handle:
-        json.dump({"checkpoint": str(checkpoint), "step": state.get("step"), "test": results}, handle, indent=2)
+        json.dump({"checkpoint": str(checkpoint), "step": state.get("step"),
+                   "episodes_file": Path(episodes_file).name, "test": results}, handle, indent=2)
     print(f"Written to {out}")
 
 

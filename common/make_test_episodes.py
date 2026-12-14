@@ -14,9 +14,17 @@ Protocol (group decisions):
 The md5 of every image is stored: the evaluation refuses to run on a copy of the
 dataset that differs by even one image.
 
+Second file, `common/test_episodes_1shot.json` (main 1-shot test of the report):
+- eligible classes: at least 2 images (107 test species);
+- 1000 5-way 1-shot episodes; per class, 2 images: the support, then the query;
+- `--distinct-images`: within one class of an episode, two byte-identical images
+  (duplicates of the dataset) are never drawn together, so the query is never a copy
+  of its support. Off by default so that `test_episodes.json` stays reproducible.
+
 Examples:
     python common/make_test_episodes.py
     python common/make_test_episodes.py --data-root ../ds_FSL_224x204 --seed 0
+    python common/make_test_episodes.py --max-shot 1 --distinct-images --out common/test_episodes_1shot.json
 """
 
 import argparse
@@ -72,6 +80,8 @@ def main():
     p.add_argument("--n-query", type=int, default=1, help="query images per class")
     p.add_argument("--n-episodes", type=int, default=1000)
     p.add_argument("--seed", type=int, default=0)
+    p.add_argument("--distinct-images", action="store_true",
+                   help="never draw two byte-identical images for the same class of an episode")
     p.add_argument("--out", type=Path, default=ROOT / "common" / "test_episodes.json")
     args = p.parse_args()
 
@@ -94,16 +104,20 @@ def main():
             positions[name].append(len(images))
             images.append({"path": f"{name}/{nfc(path.name)}", "md5": md5(path)})
 
-    # --- Draw: 5 classes, then 6 images per class, without replacement ---
+    # --- Draw: n_way classes, then per_class images per class, without replacement ---
+    # With --distinct-images, a class pick that holds two byte-identical images is drawn again.
     rng = np.random.default_rng(args.seed)
+
+    def draw(name: str) -> list[int]:
+        while True:
+            pick = [int(i) for i in rng.choice(positions[name], size=per_class, replace=False)]
+            if not args.distinct_images or len({images[i]["md5"] for i in pick}) == per_class:
+                return pick
+
     episodes = []
     for _ in range(args.n_episodes):
         chosen = [eligible[i] for i in rng.choice(len(eligible), size=args.n_way, replace=False)]
-        picks = [
-            [int(i) for i in rng.choice(positions[name], size=per_class, replace=False)]
-            for name in chosen
-        ]
-        episodes.append({"classes": chosen, "images": picks})
+        episodes.append({"classes": chosen, "images": [draw(name) for name in chosen]})
 
     # --- Sanity checks before writing ---
     for episode in episodes:
@@ -119,7 +133,7 @@ def main():
         "split": args.split,
         "image_size": list(IMAGE_SIZE),
         "n_way": args.n_way,
-        "shots": [1, args.max_shot],
+        "shots": sorted({1, args.max_shot}),
         "n_query": args.n_query,
         "min_images_per_class": per_class,
         "n_episodes": args.n_episodes,
@@ -129,6 +143,8 @@ def main():
             f"k-shot: the first k are the support, the last {args.n_query} the query"
         ),
     }
+    if args.distinct_images:  # key absent from test_episodes.json, which predates the option
+        protocol["distinct_images"] = True
     dump = lambda value: json.dumps(value, ensure_ascii=False)  # noqa: E731
     lines = ["{", ' "protocol": {']
     lines += [f"  {dump(key)}: {dump(value)}," for key, value in protocol.items()]

@@ -1,0 +1,18 @@
+{
+  "checkpoint": "C:\\Users\\maxza\\OneDrive\\Bureau\\2A S7\\projet\\deeplearning-benchmark-project-main\\results\\harmonized_prwn_resnet12_sgd\\best_model.pt",
+  "step": 12000,
+  "episodes_file": "test_episodes_1shot.json",
+  "test": {
+    "n_episodes": 1000,
+    "n_way": 5,
+    "metric": "euclidean",
+    "1shot": {
+      "accuracy": 86.22000885009766,
+      "ci95": 0.9767802357673645
+    },
+    "1shot_cl2n": {
+      "accuracy": 86.56000518798828,
+      "ci95": 0.9366970658302307
+    }
+  }
+}
