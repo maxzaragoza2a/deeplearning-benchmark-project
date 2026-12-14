@@ -52,6 +52,16 @@ BLUES = LinearSegmentedColormap.from_list("blues", [SURFACE, "#cfe0f5", "#2a78d6
 WRONG, RIGHT = "#e34948", "#1baf7a"
 
 
+def show(name: str) -> str:
+    """Species name as displayed: single spaces (some folder names contain a double space)."""
+    return " ".join(name.split())
+
+
+def distances(queries: torch.Tensor, references: torch.Tensor, metric: str) -> torch.Tensor:
+    """Distance as the classifier sees it: squared Euclidean, or 1 - cosine for a cosine run."""
+    return 1 - scores(queries, references, metric) if metric == "cosine" else -scores(queries, references, metric)
+
+
 def scores(queries: torch.Tensor, prototypes: torch.Tensor, metric: str) -> torch.Tensor:
     """(n_queries, n_classes) similarity: higher is closer, as the classifier sees it."""
     if metric == "cosine":
@@ -139,7 +149,8 @@ def main():
               out_dir / "confusion_full.png")
     plot_top(matrix, species, pairs, args.top_pairs, f"{args.label}: most confused species", subtitle,
              out_dir / "confusion_top.png")
-    plot_examples(config, species, pairs, y_test, y_pred, train, test, train_species, metric, args.examples,
+    plot_examples(config, species, pairs, y_test, y_pred, train, test, train_species, prototypes, metric,
+                  args.examples,
                   out_dir / "error_examples.png")
 
     print(f"{config.run_name}: {n}-way over all species, {len(y_test)} test images")
@@ -164,10 +175,11 @@ def style(ax):
 def plot_full(matrix, species, genus, title, subtitle, out):
     """Whole matrix, rows normalized; a square-root scale keeps single errors visible."""
     n = len(species)
-    fig, ax = plt.subplots(figsize=(16, 15.5))
+    fig, ax = plt.subplots(figsize=(22, 21))
     image = ax.imshow(row_shares(matrix), cmap=BLUES, norm=PowerNorm(0.5, vmin=0, vmax=1), interpolation="nearest")
-    ax.set_xticks(range(n), species, rotation=90, fontsize=4.6, color=INK_2)
-    ax.set_yticks(range(n), species, fontsize=4.6, color=INK_2)
+    names = [show(name) for name in species]
+    ax.set_xticks(range(n), names, rotation=90, fontsize=6.5, color=INK_2)
+    ax.set_yticks(range(n), names, fontsize=6.5, color=INK_2)
     # Genus blocks: thin lines between genera, genus name on top.
     bounds = [0] + [k for k in range(1, n) if genus[k] != genus[k - 1]] + [n]
     for b in bounds[1:-1]:
@@ -175,7 +187,7 @@ def plot_full(matrix, species, genus, title, subtitle, out):
         ax.axvline(b - 0.5, color=INK_3, linewidth=0.4)
     for a, b in zip(bounds[:-1], bounds[1:]):
         if b - a >= 3:
-            ax.text((a + b - 1) / 2, -1.2, genus[a], ha="center", va="bottom", fontsize=6, style="italic",
+            ax.text((a + b - 1) / 2, -1.2, genus[a], ha="center", va="bottom", fontsize=8, style="italic",
                     color=INK, rotation=90 if b - a < 6 else 0)
     ax.set_xlabel("Predicted species", color=INK_2)
     ax.set_ylabel("True species", color=INK_2)
@@ -183,9 +195,12 @@ def plot_full(matrix, species, genus, title, subtitle, out):
     bar = fig.colorbar(image, ax=ax, fraction=0.025, pad=0.01)
     bar.set_label("Share of the true species' test images (square-root scale)", color=INK_2, fontsize=8)
     bar.outline.set_visible(False)
-    fig.suptitle(title, x=0.06, y=0.995, ha="left", fontsize=14, fontweight="bold")
-    fig.text(0.06, 0.972, subtitle + " Lines separate genera.", ha="left", fontsize=9, color=INK_2)
+    # Genus names sit just above the matrix; subtitle and title go above them.
+    ax.text(0, 1.05, subtitle + " Lines separate genera.", transform=ax.transAxes, fontsize=10, color=INK_2,
+            va="bottom")
+    ax.text(0, 1.065, title, transform=ax.transAxes, fontsize=16, fontweight="bold", color=INK, va="bottom")
     fig.savefig(out, dpi=200, bbox_inches="tight")
+    fig.savefig(out.with_suffix(".pdf"), bbox_inches="tight")  # vector version for the appendix
     plt.close(fig)
 
 
@@ -202,43 +217,48 @@ def plot_top(matrix, species, pairs, top_pairs, title, subtitle, out):
     sub = matrix[np.ix_(keep, keep)]
     shares = sub / np.maximum(matrix[keep].sum(axis=1, keepdims=True), 1)  # share of ALL the row's images
     m = len(keep)
-    size = max(6, 0.62 * m + 3)
+    size = max(7, 0.8 * m + 4)
     fig, ax = plt.subplots(figsize=(size + 1.5, size))
     ax.imshow(shares, cmap=BLUES, norm=PowerNorm(0.5, vmin=0, vmax=1), interpolation="nearest")
     for r in range(m):
         for c in range(m):
             if sub[r, c]:
                 dark = shares[r, c] > 0.45
-                ax.text(c, r, str(sub[r, c]), ha="center", va="center", fontsize=9,
+                ax.text(c, r, str(sub[r, c]), ha="center", va="center", fontsize=13,
                         color=SURFACE if dark else INK, fontweight="bold" if r != c else "normal")
-    names = [species[k] for k in keep]
+    names = [show(species[k]) for k in keep]
     totals = matrix[keep].sum(axis=1)
-    ax.set_xticks(range(m), names, rotation=45, ha="right", fontsize=8.5, color=INK_2, style="italic")
-    ax.set_yticks(range(m), [f"{name} ({t})" for name, t in zip(names, totals)], fontsize=8.5,
+    ax.set_xticks(range(m), names, rotation=45, ha="right", fontsize=12, color=INK_2, style="italic")
+    ax.set_yticks(range(m), [f"{name} ({t})" for name, t in zip(names, totals)], fontsize=12,
                   color=INK_2, style="italic")
     ax.set_xticks(np.arange(-0.5, m), minor=True)
     ax.set_yticks(np.arange(-0.5, m), minor=True)
     ax.grid(which="minor", color=SURFACE, linewidth=2)
-    ax.set_xlabel("Predicted species", color=INK_2)
-    ax.set_ylabel("True species (number of test images)", color=INK_2)
+    ax.set_xlabel("Predicted species", color=INK_2, fontsize=12)
+    ax.set_ylabel("True species (number of test images)", color=INK_2, fontsize=12)
     style(ax)
-    ax.set_title(title, pad=44, loc="left", fontsize=12, fontweight="bold")
+    ax.set_title(title, pad=52, loc="left", fontsize=16, fontweight="bold")
     ax.text(0, 1.02, f"Species of the {min(top_pairs, len(pairs))} most frequent confusions. Cells: number "
             f"of test images (rows do not sum\nto the total: errors towards other species are not shown).",
-            transform=ax.transAxes, fontsize=8.5, color=INK_2, va="bottom")
+            transform=ax.transAxes, fontsize=11, color=INK_2, va="bottom")
     fig.savefig(out, dpi=200, bbox_inches="tight")
     plt.close(fig)
 
 
-def plot_examples(config, species, pairs, y_test, y_pred, train, test, train_species, metric, n_examples, out):
-    """One misclassified test image per top pair, next to the nearest train image of each species."""
+def plot_examples(config, species, pairs, y_test, y_pred, train, test, train_species, prototypes, metric,
+                  n_examples, out):
+    """Misclassified test images (one per true species, from the most confused pairs), each next to
+    the nearest train image of the predicted and of the true species."""
     test_paths = list_split(config.data_root, "test")
     train_paths = list_split(config.data_root, "train")
     y_train = np.array([species.index(s) for s in train_species])
-    rows = []
+    rows, used = [], set()
     for _, i, j in pairs:
+        if i in used:  # one example per true species, so that the examples differ
+            continue
         wrong = np.flatnonzero((y_test == i) & (y_pred == j))
         if len(wrong):
+            used.add(i)
             rows.append((wrong[0], i, j))
         if len(rows) == n_examples:
             break
@@ -247,15 +267,20 @@ def plot_examples(config, species, pairs, y_test, y_pred, train, test, train_spe
 
     def nearest_train(q, k):
         candidates = np.flatnonzero(y_train == k)
-        sim = scores(test[q : q + 1], train[candidates], metric)[0]
-        return candidates[int(sim.argmax())]
+        d = distances(test[q : q + 1], train[candidates], metric)[0]
+        return candidates[int(d.argmin())], float(d.min())
 
-    fig, axes = plt.subplots(len(rows), 3, figsize=(11, 2.9 * len(rows)), squeeze=False)
+    unit = "squared Euclidean distance" if metric != "cosine" else "cosine distance (1 - cos)"
+    fig, axes = plt.subplots(len(rows), 3, figsize=(12, 3.4 * len(rows)), squeeze=False)
     headers = ["Test image", "Predicted species (nearest train image)", "True species (nearest train image)"]
     for r, (q, i, j) in enumerate(rows):
-        cells = [(test_paths[q], f"true: {species[i]}", INK),
-                 (train_paths[nearest_train(q, j)], species[j], WRONG),
-                 (train_paths[nearest_train(q, i)], species[i], RIGHT)]
+        d_proto = distances(test[q : q + 1], prototypes[[j, i]], metric)[0]
+        near_j, d_j = nearest_train(q, j)
+        near_i, d_i = nearest_train(q, i)
+        cells = [(test_paths[q], f"true: {show(species[i])}\nto prototypes: predicted {d_proto[0]:.3g}, "
+                  f"true {d_proto[1]:.3g}", INK),
+                 (train_paths[near_j], f"{show(species[j])}\nto the test image: {d_j:.3g}", WRONG),
+                 (train_paths[near_i], f"{show(species[i])}\nto the test image: {d_i:.3g}", RIGHT)]
         for c, (path, caption, color) in enumerate(cells):
             ax = axes[r, c]
             with Image.open(path) as image:
@@ -268,8 +293,8 @@ def plot_examples(config, species, pairs, y_test, y_pred, train, test, train_spe
             ax.set_xlabel(caption, fontsize=9, style="italic", color=INK)
             if r == 0:
                 ax.set_title(headers[c], fontsize=9.5, color=INK_2, loc="center", fontweight="normal")
-    fig.suptitle("Classification errors: the test image is closer to the prototype of the predicted species",
-                 x=0.02, ha="left", fontsize=12, fontweight="bold")
+    fig.suptitle(f"Classification errors of the 129-way classifier ({unit}s; the prediction is the "
+                 "nearest prototype)", x=0.02, ha="left", fontsize=12, fontweight="bold")
     fig.tight_layout()
     fig.savefig(out, dpi=170, bbox_inches="tight")
     plt.close(fig)
