@@ -26,7 +26,7 @@ loss de marche aléatoire les distingue.
 
 ## Règles
 
-- Ne jamais modifier le dataset, ni `common/test_episodes.json`.
+- Ne jamais modifier le dataset, ni `common/test_episodes.json` et `common/test_episodes_1shot.json`.
 - Ne pas changer les configs pour « améliorer » un score. Si un run échoue, diagnostiquer
   et prévenir avant de toucher aux hyperparamètres.
 - Seule exception : en cas de manque de mémoire GPU pendant la validation ou le test, on
@@ -120,6 +120,14 @@ Pour réévaluer un checkpoint sans ré-entraîner :
 
 ```bash
 python scripts/evaluate_harmonized.py --config configs/harmonized/prwn_resnet12.yaml --device cuda
+```
+
+Test 1-shot principal du rapport (1000 épisodes 5-way 1-shot figés sur les 107 espèces de
+test qui ont au moins 2 images, `common/test_episodes_1shot.json`) ; les scores vont dans
+`results/<run_name>/test_shared_1shot.json` :
+
+```bash
+python scripts/evaluate_harmonized.py --config configs/harmonized/prwn_resnet12_sgd.yaml --episodes 1shot --device cuda
 ```
 
 ## 5. Rapporter

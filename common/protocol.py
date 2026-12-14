@@ -3,7 +3,12 @@
 Everyone evaluates the same way:
 - images of `ds_FSL_224x204` read as is (224x204, no resize, no augmentation);
 - `ToTensor()` then ImageNet normalization (`TRANSFORM` below);
-- the 1000 episodes of `test_episodes.json`, 5-way, 1-shot and 5-shot, 1 query per class;
+- main 1-shot test: the 1000 episodes of `test_episodes_1shot.json`, 5-way 1-shot,
+  1 query per class, drawn from the 107 test species with at least 2 images
+  (`EPISODES_1SHOT_FILE`);
+- 5-shot test: the 1000 episodes of `test_episodes.json`, 5-way, 1-shot and 5-shot,
+  1 query per class, drawn from the 46 test species with at least 6 images
+  (`EPISODES_FILE`, the default);
 - nearest prototype (mean of the support embeddings), squared Euclidean distance;
 - mean accuracy over episodes, 95% CI = 1.96 * std / sqrt(n_episodes).
 
@@ -43,6 +48,7 @@ from PIL import Image, ImageFile
 ImageFile.LOAD_TRUNCATED_IMAGES = True
 
 EPISODES_FILE = Path(__file__).resolve().with_name("test_episodes.json")
+EPISODES_1SHOT_FILE = Path(__file__).resolve().with_name("test_episodes_1shot.json")
 IMAGE_SIZE = (224, 204)  # (width, height)
 IMAGENET_MEAN = [0.485, 0.456, 0.406]
 IMAGENET_STD = [0.229, 0.224, 0.225]
@@ -127,12 +133,15 @@ def episode_paths(data_root: str | Path, episodes: dict) -> list[Path]:
 
 
 def check_dataset(data_root: str | Path, episodes: dict) -> None:
-    """Refuses a dataset copy that differs from the one the episodes were drawn from."""
+    """Refuses a dataset copy that differs from the one the episodes were drawn from.
+
+    An image whose md5 is null in the file (not yet filled in) is only checked for existence.
+    """
     problems = []
     for path, image in zip(episode_paths(data_root, episodes), episodes["images"]):
         if not path.is_file():
             problems.append(f"missing: {image['path']}")
-        elif hashlib.md5(path.read_bytes()).hexdigest() != image["md5"]:
+        elif image["md5"] is not None and hashlib.md5(path.read_bytes()).hexdigest() != image["md5"]:
             problems.append(f"different content: {image['path']}")
     if problems:
         shown = "\n  ".join(problems[:10])
