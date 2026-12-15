@@ -1,0 +1,10 @@
+{
+  "run": "harmonized_prwn_resnet12_sgd",
+  "metric": "euclidean",
+  "n_species": 129,
+  "n_test_images": 1819,
+  "top1": 60.912589334799335,
+  "top5": 92.08356239692138,
+  "genus": 90.65420560747664,
+  "balanced": 55.551113247522665
+}

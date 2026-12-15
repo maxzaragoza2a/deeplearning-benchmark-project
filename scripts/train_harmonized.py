@@ -16,13 +16,16 @@ through the query embeddings of the episode, whose labels it never sees. The Pro
 control (`lambda_rw: 0`) therefore trains on exactly the same episodes: the random-walk
 loss is the only difference between the two runs.
 
-Everything is written to `results/<run_name>/`.
+Everything is written to `results/<run_name>/`. With `--save-every N` the model is also
+saved every N steps (plus the initial weights, step 0) in `results/<run_name>/checkpoints/`,
+for scripts/animate_embeddings.py. Off by default; it does not change the training.
 
 Examples:
     python scripts/train_harmonized.py --config configs/harmonized/prwn_resnet12.yaml
     python scripts/train_harmonized.py --config configs/harmonized/prwn_resnet12_pn.yaml
     python scripts/train_harmonized.py --config configs/harmonized/prwn_conv4.yaml
     python scripts/train_harmonized.py --config configs/harmonized/smoke.yaml --skip-test   # quick CPU check
+    python scripts/train_harmonized.py --config configs/harmonized/prwn_resnet12_sgd.yaml         --set run_name=anim_prwn_resnet12_sgd --save-every 500 --skip-test   # 41 checkpoints
 """
 
 import argparse
@@ -136,6 +139,9 @@ def main():
     p.add_argument("--device", choices=("auto", "cpu", "cuda"), help="overrides device")
     p.add_argument("--results-dir", type=Path, help="overrides results_dir")
     p.add_argument("--skip-test", action="store_true", help="stop after training (quick checks, lr sweeps)")
+    p.add_argument("--save-every", type=int, default=0, metavar="N",
+                   help="also save the model every N steps and at step 0 in <run_dir>/checkpoints/ "
+                        "(0 = off, the default)")
     p.add_argument("--set", action="append", default=[], metavar="KEY=VALUE",
                    help="overrides any config value, e.g. --set train.lr=0.01 --set run_name=x (repeatable)")
     args = p.parse_args()
@@ -151,6 +157,8 @@ def main():
         overrides["results_dir"] = str(args.results_dir.resolve())
     config = load_config(args.config, overrides)
     cfg, device = config.train, config.resolve_device()
+    if args.save_every < 0:
+        sys.exit("--save-every expects a positive number of steps (0 = off).")
     if cfg.labeled_ratio < 1.0:
         sys.exit("The shared protocol trains with every label: set train.labeled_ratio to 1.0.")
     if cfg.metric not in METRICS + ("mahalanobis",):
@@ -224,6 +232,35 @@ def main():
         print(f"Mahalanobis: shared within-class covariance, shrinkage {cfg.mahalanobis_shrinkage}, "
               f"re-estimated on the train embeddings every {cfg.eval_every} steps")
 
+    # --- Optional snapshots for the embedding animation (scripts/animate_embeddings.py) ---
+    snapshot_dir = config.run_dir / "checkpoints"
+
+    def save_snapshot(step: int, val_accuracy: float | None) -> None:
+        torch.save({"model": model.state_dict(), "step": step, "scale": float(current_scale()),
+                    "val_accuracy": val_accuracy, "config": config.raw,
+                    "whitening": None if whitening is None else whitening.cpu()},
+                   snapshot_dir / f"step_{step:06d}.pt")
+
+    if args.save_every:
+        snapshot_dir.mkdir(exist_ok=True)
+        stale = sorted(snapshot_dir.glob("step_*.pt"))
+        if stale:  # left by an earlier run of the same name: they would mix with the new ones
+            print(f"Removing {len(stale)} checkpoint(s) of an earlier run from {snapshot_dir}")
+            for path in stale:
+                path.unlink()
+        # Step 0 = the initial weights. Its validation accuracy is stored in the checkpoint only
+        # (not in history.csv): eval mode, no gradient, its own seeded episodes, so the training
+        # that follows is unchanged.
+        val_embeddings = embed_images(model, preprocess, images["val"], device, config.extract_batch_size)
+        if whitening is not None:
+            val_embeddings = val_embeddings @ whitening.T.cpu()
+        val0 = validate(val_embeddings, val_sampler, cfg.n_val_episodes, config.seed, float(current_scale()),
+                        loss_metric)
+        save_snapshot(0, val0["accuracy"])
+        n_saved = cfg.n_steps // args.save_every + 1 + (cfg.n_steps % args.save_every != 0)
+        print(f"Checkpoints every {args.save_every} steps ({n_saved} with step 0) in {snapshot_dir} "
+              f"| step 0 val acc {val0['accuracy']:.2f} %")
+
     # --- Episodic training ---
     history, best, window = [], {"accuracy": -1.0, "step": 0}, []
     start = time.time()
@@ -276,6 +313,10 @@ def main():
                 best = {"accuracy": val["accuracy"], "ci95": val["ci95"], "step": step, "scale": scale_now}
                 torch.save({"model": model.state_dict(), "step": step, "scale": scale_now, "config": config.raw,
                             "whitening": None if whitening is None else whitening.cpu()}, checkpoint)
+
+        if args.save_every and (step % args.save_every == 0 or step == cfg.n_steps):
+            evaluated = history and history[-1]["step"] == step
+            save_snapshot(step, history[-1]["val_accuracy"] if evaluated else None)
 
     with open(config.run_dir / "history.csv", "w", newline="", encoding="utf-8") as handle:
         writer = csv.DictWriter(handle, fieldnames=list(history[0]))

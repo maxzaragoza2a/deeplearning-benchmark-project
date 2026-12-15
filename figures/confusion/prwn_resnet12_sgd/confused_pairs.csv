@@ -1,0 +1,298 @@
+true_species,predicted_species,count,n_test_true,share_of_true_pct,same_genus
+Glossina palpalis palpalis,Glossina palpalis gambiense,35,203,17.2,True
+Glossina palpalis palpalis,Glossina fuscipes fuscipes,22,203,10.8,True
+Glossina palpalis palpalis,Glossina fuscipes quazensis,14,203,6.9,True
+Phlebotomus perniciosus,Lutzomyia longipalpis,13,60,21.7,False
+Phlebotomus orientalis,Phlebotomus perniciosus,12,38,31.6,True
+Culex neavei,Culex  quinquefaciatus,12,87,13.8,True
+Glossina palpalis palpalis,Glossina morsitans morsitans,11,203,5.4,True
+Culex neavei,Aedes albopictus,10,87,11.5,False
+Phlebotomus sergenti,Phlebotomus papatasi,9,75,12.0,True
+Aedes albopictus,Aedes aegypti,9,80,11.2,True
+Aedes albopictus,Culex  quinquefaciatus,9,80,11.2,False
+Glossina palpalis palpalis,Glossina tachinoïdes,9,203,4.4,True
+Phlebotomus papatasi,Phlebotomus tobbi,8,44,18.2,True
+Phlebotomus tobbi,Phlebotomus argentipes,8,54,14.8,True
+Glossina palpalis gambiense,Glossina morsitans morsitans,8,64,12.5,True
+Phlebotomus argentipes,Lutzomyia migonei,8,64,12.5,False
+Phlebotomus argentipes,Phlebotomus tobbi,8,64,12.5,True
+Phlebotomus duboscqi,Phlebotomus perfiliewi,7,50,14.0,True
+Phlebotomus sergenti,Phlebotomus perfiliewi,7,75,9.3,True
+Aedes albopictus,Aedes polynesiensis,7,80,8.8,True
+Glossina fuscipes fuscipes,Glossina palpalis gambiense,7,100,7.0,True
+Culex  quinquefaciatus,Aedes aegypti,6,23,26.1,False
+Culex  quinquefaciatus,Culex neavei,6,23,26.1,True
+Glossina fuscipes quazensis,Glossina palpalis palpalis,6,32,18.8,True
+Phlebotomus papatasi,Phlebotomus perfiliewi,6,44,13.6,True
+Phlebotomus duboscqi,Phlebotomus papatasi,6,50,12.0,True
+Phlebotomus perniciosus,Phlebotomus argentipes,6,60,10.0,True
+Phlebotomus sergenti,Phlebotomus tobbi,6,75,8.0,True
+Culex neavei,Culex univittatus,6,87,6.9,True
+Anopheles mascarensis,Anopheles funestus,5,20,25.0,True
+Phlebotomus orientalis,Lutzomyia migonei,5,38,13.2,False
+Lutzomyia migonei,Phlebotomus argentipes,5,39,12.8,False
+Phlebotomus papatasi,Phlebotomus sergenti,5,44,11.4,True
+Phlebotomus tobbi,Phlebotomus papatasi,5,54,9.3,True
+Phlebotomus argentipes,Phlebotomus perniciosus,5,64,7.8,True
+Glossina fuscipes fuscipes,Glossina morsitans morsitans,5,100,5.0,True
+Glossina fuscipes fuscipes,Glossina palpalis palpalis,5,100,5.0,True
+Aedes aegypti,Aedes albopictus,4,18,22.2,True
+Phlebotomus arabicus,Phlebotomus orientalis,4,27,14.8,True
+Glossina tachinoïdes,Glossina palpalis gambiense,4,31,12.9,True
+Glossina tachinoïdes,Glossina palpalis palpalis,4,31,12.9,True
+Sergentomyia schwetzi,Phlebotomus papatasi,4,33,12.1,False
+Sergentomyia schwetzi,Phlebotomus perniciosus,4,33,12.1,False
+Phlebotomus papatasi,Phlebotomus perniciosus,4,44,9.1,True
+Phlebotomus tobbi,Phlebotomus arabicus,4,54,7.4,True
+Phlebotomus perniciosus,Phlebotomus orientalis,4,60,6.7,True
+Anopheles funestus,Anopheles mascarensis,4,66,6.1,True
+Phlebotomus sergenti,Phlebotomus perniciosus,4,75,5.3,True
+Culex neavei,Aedes fowleri,4,87,4.6,False
+Culex neavei,Aedes polynesiensis,4,87,4.6,False
+Glossina fuscipes fuscipes,Glossina pallidipes,4,100,4.0,True
+Culex univittatus,Culex neavei,3,9,33.3,True
+Phlebotomus arabicus,Phlebotomus tobbi,3,27,11.1,True
+Glossina pallidipes,Glossina morsitans submorsitans,3,36,8.3,True
+Phlebotomus orientalis,Phlebotomus tobbi,3,38,7.9,True
+Lutzomyia migonei,Phlebotomus orientalis,3,39,7.7,False
+Phlebotomus papatasi,Phlebotomus argentipes,3,44,6.8,True
+Glossina morsitans morsitans,Glossina palpalis gambiense,3,49,6.1,True
+Phlebotomus duboscqi,Phlebotomus argentipes,3,50,6.0,True
+Phlebotomus duboscqi,Phlebotomus tobbi,3,50,6.0,True
+Culex tritaeniorhynchus,Culex neavei,3,56,5.4,True
+Lutzomyia longipalpis,Lutzomyia migonei,3,57,5.3,True
+Lutzomyia longipalpis,Phlebotomus orientalis,3,57,5.3,False
+Lutzomyia longipalpis,Sergentomyia schwetzi,3,57,5.3,False
+Phlebotomus perniciosus,Lutzomyia migonei,3,60,5.0,False
+Phlebotomus perniciosus,Phlebotomus ariasi,3,60,5.0,True
+Phlebotomus perniciosus,Phlebotomus perfiliewi,3,60,5.0,True
+Glossina palpalis gambiense,Glossina morsitans submorsitans,3,64,4.7,True
+Phlebotomus sergenti,Phlebotomus arabicus,3,75,4.0,True
+Aedes albopictus,Phlebotomus perniciosus,3,80,3.8,False
+Culex neavei,Aedes vittatus,3,87,3.4,False
+Culex neavei,Culex hortensis,3,87,3.4,True
+Culex neavei,Culex tritaeniorhynchus,3,87,3.4,True
+Anopheles flavicosta,Anopheles barbarellus,2,2,100.0,True
+Glossina caliginea,Glossina pallicera pallicera,2,2,100.0,True
+Anopheles pseudopunctipennis,Anopheles punctimaculata,2,3,66.7,True
+Anopheles sergenti,Anopheles rufipes,2,3,66.7,True
+Aedes punctor,Aedes pullatus,2,4,50.0,True
+Glossina pallicera pallicera,Glossina calliginea,2,5,40.0,True
+Glossina fusca fusca,Glossina pallicera pallicera,2,7,28.6,True
+Glossina morsitans centralis,Glossina morsitans morsitans,2,7,28.6,True
+Glossina morsitans centralis,Glossina morsitans submorsitans,2,7,28.6,True
+Anopheles obscurus,Anopheles paludis,2,8,25.0,True
+Culicoïdes nubeculosus,Glossina swynnertoni,2,9,22.2,False
+Glossina morsitans submorsitans,Glossina fusca fusca,2,10,20.0,True
+Anopheles arabiensis,Anopheles cinctus,2,14,14.3,True
+Anopheles arabiensis,Anopheles punctimaculata,2,14,14.3,True
+Phlebotomus arabicus,Lutzomyia longipalpis,2,27,7.4,False
+Phlebotomus arabicus,Phlebotomus sergenti,2,27,7.4,True
+Glossina tachinoïdes,Glossina morsitans morsitans,2,31,6.5,True
+Glossina fuscipes quazensis,Glossina palpalis gambiense,2,32,6.2,True
+Sergentomyia schwetzi,Lutzomyia longipalpis,2,33,6.1,False
+Sergentomyia schwetzi,Lutzomyia migonei,2,33,6.1,False
+Sergentomyia schwetzi,Phlebotomus orientalis,2,33,6.1,False
+Glossina pallidipes,Glossina fusca fusca,2,36,5.6,True
+Glossina pallidipes,Glossina fuscipes fuscipes,2,36,5.6,True
+Phlebotomus orientalis,Phlebotomus arabicus,2,38,5.3,True
+Phlebotomus orientalis,Phlebotomus sergenti,2,38,5.3,True
+Lutzomyia migonei,Lutzomyia longipalpis,2,39,5.1,True
+Lutzomyia migonei,Phlebotomus arabicus,2,39,5.1,False
+Lutzomyia migonei,Sergentomyia schwetzi,2,39,5.1,False
+Anopheles coluzzii,Anopheles gambiae,2,42,4.8,True
+Glossina morsitans morsitans,Glossina palpalis palpalis,2,49,4.1,True
+Phlebotomus duboscqi,Phlebotomus sergenti,2,50,4.0,True
+Phlebotomus tobbi,Phlebotomus duboscqi,2,54,3.7,True
+Culex tritaeniorhynchus,Aedes aegypti,2,56,3.6,False
+Culex tritaeniorhynchus,Aedes luteocephalus,2,56,3.6,False
+Phlebotomus perniciosus,Phlebotomus papatasi,2,60,3.3,True
+Phlebotomus perniciosus,Sergentomyia schwetzi,2,60,3.3,False
+Phlebotomus argentipes,Sergentomyia schwetzi,2,64,3.1,False
+Anopheles funestus,Anopheles cinctus,2,66,3.0,True
+Anopheles funestus,Anopheles sergenti,2,66,3.0,True
+Phlebotomus sergenti,Phlebotomus duboscqi,2,75,2.7,True
+Aedes albopictus,Aedes echinus,2,80,2.5,True
+Culex neavei,Culex thalassius,2,87,2.3,True
+Glossina fuscipes fuscipes,Glossina tachinoïdes,2,100,2.0,True
+Glossina palpalis palpalis,Tryciclea fasciata,2,203,1.0,False
+Aedes fowleri,Culex neavei,1,1,100.0,False
+Anopheles albimanus,Anopheles obscurus,1,1,100.0,True
+Anopheles artroparvus,Anopheles maculipenis,1,1,100.0,True
+Anopheles brohieri,Anopheles flavicosta,1,1,100.0,True
+Anopheles dthali,Culex  quinquefaciatus,1,1,100.0,False
+Auchmeromya luteola,Glossina pallidipes,1,1,100.0,False
+Glossina austeni,Glossina pallidipides,1,1,100.0,True
+Glossina longipennis,Glossina morsitans centralis,1,1,100.0,True
+Glossina swynnertoni,Glossina morsitans submorsitans,1,1,100.0,True
+Haematobia potans,Glossina morsitans submorsitans,1,1,100.0,False
+Hemipyrelia fernandica,Tryciclea du curans,1,1,100.0,False
+Aedes caspius,Aedes detritus,1,2,50.0,True
+Aedes geniculatus,Aedes luteocephalus,1,2,50.0,True
+Aedes geniculatus,Aedes punctor,1,2,50.0,True
+Aedes irritans,Culex neavei,1,2,50.0,False
+Aedes simpsoni,Aedes aegypti,1,2,50.0,True
+Aedes simpsoni,Culex neavei,1,2,50.0,False
+Anopheles apimacula,Anopheles paludis,1,2,50.0,True
+Anopheles claviger,Culex univittatus,1,2,50.0,False
+Anopheles claviger,Culiseta anulata,1,2,50.0,False
+Anopheles hargreavesi,Anopheles cinctus,1,2,50.0,True
+Anopheles hargreavesi,Anopheles funestus,1,2,50.0,True
+Anopheles moucheti,Anopheles hargreavesi,1,2,50.0,True
+Anopheles rufipes,Anopheles nili,1,2,50.0,True
+Anopheles stephensi,Anopheles arabiensis,1,2,50.0,True
+Anopheles stephensi,Anopheles coluzzii,1,2,50.0,True
+Atylotus agrestis,Glossina morsitans submorsitans,1,2,50.0,False
+Chrysomya inclinata,Glossina calliginea,1,2,50.0,False
+Chrysomya inclinata,Tryciclea fasciata,1,2,50.0,False
+Coquillettidia richardii,Aedes caspius,1,2,50.0,False
+Culex brumpti,Culiseta morsitans,1,2,50.0,False
+Culiseta anulata,Aedes mariae,1,2,50.0,False
+Sergentomyia minuta,Lutzomyia longipalpis,1,2,50.0,False
+Tryciclea perpendicularis,Chrysomya inclinata,1,2,50.0,False
+Tryciclea perpendicularis,Tryciclea fasciata,1,2,50.0,True
+Aedes cantans,Aedes irritans,1,3,33.3,True
+Aedes echinus,Aedes geniculatus,1,3,33.3,True
+Aedes rusticus,Aedes macintochi,1,3,33.3,True
+Aedes rusticus,Chrysops dimidiata,1,3,33.3,False
+Aedes vittatus,Anopheles claviger,1,3,33.3,False
+Anopheles barbarellus,Anopheles hargreavesi,1,3,33.3,True
+Anopheles labranchiae,Anopheles claviger,1,3,33.3,True
+Anopheles melas,Anopheles mascarensis,1,3,33.3,True
+Anopheles multicolor,Anopheles cinctus,1,3,33.3,True
+Anopheles multicolor,Anopheles listeri,1,3,33.3,True
+Anopheles sergenti,Anopheles listeri,1,3,33.3,True
+Culex decens,Anopheles arabiensis,1,3,33.3,False
+Culex hortensis,Aedes albopictus,1,3,33.3,False
+Culex hortensis,Aedes detritus,1,3,33.3,False
+Culex hortensis,Aedes pullatus,1,3,33.3,False
+Culex nebulosus,Aedes fowleri,1,3,33.3,False
+Culex nebulosus,Anopheles punctimaculata,1,3,33.3,False
+Culex thalassius,Culex neavei,1,3,33.3,True
+Culex thalassius,Culex univittatus,1,3,33.3,True
+Glossina pallicera,Glossina longipalpis,1,3,33.3,True
+Glossina pallidipides,Glossina morsitans centralis,1,3,33.3,True
+Glossina pallidipides,Glossina morsitans submorsitans,1,3,33.3,True
+Aedes luteocephalus,Aedes punctor,1,4,25.0,True
+Aedes mariae,Aedes caspius,1,4,25.0,True
+Aedes mariae,Aedes punctor,1,4,25.0,True
+Anopheles demeilloni,Anopheles arabiensis,1,4,25.0,True
+Anopheles listeri,Anopheles marshalli,1,4,25.0,True
+Anopheles nili,Culex decens,1,4,25.0,False
+Anopheles ziemanni,Anopheles obscurus,1,4,25.0,True
+Glossina brevipalpis,Glossina fusca fusca,1,4,25.0,True
+Glossina brevipalpis,Glossina longipennis,1,4,25.0,True
+Glossina brevipalpis,Glossina nigrofusca nigrofusca,1,4,25.0,True
+Glossina medicorum,Glossina calliginea,1,4,25.0,True
+Glossina medicorum,Glossina fusca fusca,1,4,25.0,True
+Glossina medicorum,Glossina longipennis,1,4,25.0,True
+Glossina medicorum,Glossina morsitans centralis,1,4,25.0,True
+Glossina nigrofusca nigrofusca,Glossina calliginea,1,4,25.0,True
+Glossina nigrofusca nigrofusca,Glossina fusca fusca,1,4,25.0,True
+Glossina nigrofusca nigrofusca,Glossina morsitans centralis,1,4,25.0,True
+Aedes pullatus,Aedes punctor,1,5,20.0,True
+Anopheles cinctus,Anopheles coluzzii,1,5,20.0,True
+Anopheles cinctus,Anopheles demeilloni,1,5,20.0,True
+Anopheles cinctus,Anopheles dthali,1,5,20.0,True
+Anopheles cinctus,Anopheles melas,1,5,20.0,True
+Anopheles maculipenis,Anopheles labranchiae,1,5,20.0,True
+Anopheles maculipenis,Anopheles pseudopunctipennis,1,5,20.0,True
+Anopheles maculipenis,Lutzia tigripes,1,5,20.0,False
+Glossina pallicera pallicera,Auchmeromya luteola,1,5,20.0,False
+Glossina pallicera pallicera,Glossina pallidipides,1,5,20.0,True
+Lutzia tigripes,Aedes fowleri,1,5,20.0,False
+Lutzia tigripes,Culex  quinquefaciatus,1,5,20.0,False
+Anopheles cinereus,Anopheles mascarensis,1,6,16.7,True
+Glossina calliginea,Glossina fusca fusca,1,6,16.7,True
+Glossina calliginea,Glossina pallidipides,1,6,16.7,True
+Orthopodomyia reunionensis,Anopheles arabiensis,1,6,16.7,False
+Orthopodomyia reunionensis,Anopheles hargreavesi,1,6,16.7,False
+Orthopodomyia reunionensis,Culex  quinquefaciatus,1,6,16.7,False
+Aedes detritus,Aedes mariae,1,7,14.3,True
+Aedes detritus,Aedes punctor,1,7,14.3,True
+Aedes detritus,Coquillettidia richardii,1,7,14.3,False
+Anopheles squamosus,Anopheles darlingi,1,7,14.3,True
+Glossina fusca fusca,Glossina longipennis,1,7,14.3,True
+Glossina fusca fusca,Glossina morsitans submorsitans,1,7,14.3,True
+Glossina fusca fusca,Glossina pallidipides,1,7,14.3,True
+Glossina morsitans centralis,Glossina medicorum,1,7,14.3,True
+Glossina morsitans centralis,Glossina pallicera,1,7,14.3,True
+Phlebotomus ariasi,Phlebotomus argentipes,1,7,14.3,True
+Anopheles obscurus,Anopheles apimacula,1,8,12.5,True
+Anopheles obscurus,Anopheles coluzzii,1,8,12.5,True
+Aedes polynesiensis,Aedes albopictus,1,9,11.1,True
+Culex univittatus,Culex hortensis,1,9,11.1,True
+Culex univittatus,Culex tritaeniorhynchus,1,9,11.1,True
+Culicoïdes nubeculosus,Phlebotomus tobbi,1,9,11.1,False
+Glossina longipalpis,Glossina caliginea,1,10,10.0,True
+Glossina longipalpis,Glossina pallidipides,1,10,10.0,True
+Glossina morsitans submorsitans,Glossina longipalpis,1,10,10.0,True
+Glossina morsitans submorsitans,Glossina pallicera pallicera,1,10,10.0,True
+Glossina morsitans submorsitans,Glossina pallidipides,1,10,10.0,True
+Anopheles arabiensis,Anopheles coluzzii,1,14,7.1,True
+Anopheles arabiensis,Anopheles machardyi,1,14,7.1,True
+Anopheles arabiensis,Anopheles mascarensis,1,14,7.1,True
+Anopheles arabiensis,Anopheles rufipes,1,14,7.1,True
+Anopheles gambiae,Anopheles cinctus,1,14,7.1,True
+Aedes aegypti,Aedes polynesiensis,1,18,5.6,True
+Aedes aegypti,Culex insignis,1,18,5.6,False
+Aedes aegypti,Culex neavei,1,18,5.6,False
+Culex  quinquefaciatus,Culex univittatus,1,23,4.3,True
+Phlebotomus arabicus,Phlebotomus duboscqi,1,27,3.7,True
+Phlebotomus arabicus,Phlebotomus papatasi,1,27,3.7,True
+Phlebotomus arabicus,Sergentomyia schwetzi,1,27,3.7,False
+Glossina tachinoïdes,Glossina morsitans submorsitans,1,31,3.2,True
+Glossina tachinoïdes,Glossina swynnertoni,1,31,3.2,True
+Sergentomyia schwetzi,Phlebotomus arabicus,1,33,3.0,False
+Sergentomyia schwetzi,Phlebotomus argentipes,1,33,3.0,False
+Sergentomyia schwetzi,Sergentomyia minuta,1,33,3.0,True
+Glossina pallidipes,Glossina pallicera pallicera,1,36,2.8,True
+Glossina pallidipes,Glossina palpalis gambiense,1,36,2.8,True
+Phlebotomus orientalis,Lutzomyia longipalpis,1,38,2.6,False
+Phlebotomus orientalis,Phlebotomus argentipes,1,38,2.6,True
+Phlebotomus orientalis,Phlebotomus ariasi,1,38,2.6,True
+Lutzomyia migonei,Phlebotomus papatasi,1,39,2.6,False
+Lutzomyia migonei,Phlebotomus perniciosus,1,39,2.6,False
+Anopheles coluzzii,Anopheles barbarellus,1,42,2.4,True
+Anopheles coluzzii,Anopheles marshalli,1,42,2.4,True
+Anopheles coluzzii,Sergentomyia minuta,1,42,2.4,False
+Glossina morsitans morsitans,Glossina fuscipes quazensis,1,49,2.0,True
+Glossina morsitans morsitans,Glossina pallidipides,1,49,2.0,True
+Glossina morsitans morsitans,Glossina tachinoïdes,1,49,2.0,True
+Phlebotomus duboscqi,Phlebotomus ariasi,1,50,2.0,True
+Phlebotomus tobbi,Lutzomyia longipalpis,1,54,1.9,False
+Phlebotomus tobbi,Lutzomyia migonei,1,54,1.9,False
+Phlebotomus tobbi,Phlebotomus ariasi,1,54,1.9,True
+Phlebotomus tobbi,Phlebotomus orientalis,1,54,1.9,True
+Phlebotomus tobbi,Phlebotomus perfiliewi,1,54,1.9,True
+Phlebotomus tobbi,Phlebotomus sergenti,1,54,1.9,True
+Culex tritaeniorhynchus,Aedes albopictus,1,56,1.8,False
+Culex tritaeniorhynchus,Aedes furcifer,1,56,1.8,False
+Culex tritaeniorhynchus,Culex  quinquefaciatus,1,56,1.8,True
+Culex tritaeniorhynchus,Orthopodomyia reunionensis,1,56,1.8,False
+Lutzomyia longipalpis,Aedes cantans,1,57,1.8,False
+Lutzomyia longipalpis,Phlebotomus papatasi,1,57,1.8,False
+Lutzomyia longipalpis,Phlebotomus perniciosus,1,57,1.8,False
+Phlebotomus perniciosus,Phlebotomus duboscqi,1,60,1.7,True
+Phlebotomus perniciosus,Phlebotomus sergenti,1,60,1.7,True
+Phlebotomus perniciosus,Phlebotomus tobbi,1,60,1.7,True
+Glossina palpalis gambiense,Glossina fuscipes fuscipes,1,64,1.6,True
+Glossina palpalis gambiense,Glossina pallicera pallicera,1,64,1.6,True
+Glossina palpalis gambiense,Glossina palpalis palpalis,1,64,1.6,True
+Phlebotomus argentipes,Lutzomyia longipalpis,1,64,1.6,False
+Phlebotomus argentipes,Phlebotomus mascittii,1,64,1.6,True
+Phlebotomus argentipes,Phlebotomus orientalis,1,64,1.6,True
+Phlebotomus argentipes,Phlebotomus papatasi,1,64,1.6,True
+Anopheles funestus,Anopheles barbarellus,1,66,1.5,True
+Anopheles funestus,Anopheles rufipes,1,66,1.5,True
+Phlebotomus sergenti,Glossina fusca fusca,1,75,1.3,False
+Phlebotomus sergenti,Phlebotomus argentipes,1,75,1.3,True
+Phlebotomus sergenti,Phlebotomus orientalis,1,75,1.3,True
+Aedes albopictus,Aedes fowleri,1,80,1.2,True
+Aedes albopictus,Culex neavei,1,80,1.2,False
+Culex neavei,Aedes aegypti,1,87,1.1,False
+Glossina fuscipes fuscipes,Glossina fuscipes quazensis,1,100,1.0,True
+Glossina palpalis palpalis,Glossina fusca fusca,1,203,0.5,True
+Glossina palpalis palpalis,Glossina morsitans submorsitans,1,203,0.5,True
+Glossina palpalis palpalis,Glossina pallicera,1,203,0.5,True
+Glossina palpalis palpalis,Glossina pallidipes,1,203,0.5,True
