@@ -1,0 +1,8 @@
+# Control of the main run: Prototypical Network (lambda_rw = 0) with exactly the recipe of
+# prwn_resnet12_sgd.yaml (SGD lr 0.003, same ResNet-12, same data, same training episodes).
+# The random-walk loss is the only difference between the two runs, as for
+# prwn_resnet12_pn.yaml, whose recipe is the AdamW one of prwn_resnet12.yaml.
+base: prwn_resnet12_sgd.yaml
+run_name: harmonized_prwn_resnet12_sgd_pn
+train:
+  lambda_rw: 0.0

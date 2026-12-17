@@ -9,3 +9,6 @@ results/
 
 # Light run outputs are versioned, logs included
 !runs/**/*.log
+
+# Embedding-animation checkpoints (scripts/train_harmonized.py --save-every)
+runs/**/checkpoints/
